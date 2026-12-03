@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.update
 /**
  * ViewModel para gestionar el estado reactivo del formulario de usuario (Guía 11).
  * Implementa validaciones en tiempo real y persistencia del estado en memoria
- * para ser compartido entre RegistroScreen y ResumenScreen.
+ * para ser compartido con LoginRegistroScreen.
  */
 class UsuarioViewModel : ViewModel() {
 

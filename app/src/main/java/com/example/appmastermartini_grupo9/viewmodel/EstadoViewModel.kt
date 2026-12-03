@@ -14,10 +14,17 @@ import kotlinx.coroutines.launch
 /**
  * ViewModel que extiende de AndroidViewModel para acceder al contexto y DataStore (Guía 12).
  * Gestiona la simulación de carga, alternancia de estado y mensajes animados.
+ *
+ * Recibe el EstadoDataStore por constructor para poder reemplazarlo por un mock en las pruebas (M15).
+ * La app usa el constructor de un solo parámetro (Application), que es el que busca viewModel(),
+ * así las pantallas no cambian.
  */
-class EstadoViewModel(application: Application) : AndroidViewModel(application) {
+class EstadoViewModel(
+    application: Application,
+    private val estadoDataStore: EstadoDataStore
+) : AndroidViewModel(application) {
 
-    private val estadoDataStore = EstadoDataStore(application)
+    constructor(application: Application) : this(application, EstadoDataStore(application))
 
     // Estado que representa si está "activado" o no (null representa estado de carga)
     private val _activo = MutableStateFlow<Boolean?>(null)
@@ -40,6 +47,8 @@ class EstadoViewModel(application: Application) : AndroidViewModel(application) 
     val onboardingFuenteMostrado: StateFlow<Boolean?> = _onboardingFuenteMostrado.asStateFlow()
 
     val usuarioGuardado = estadoDataStore.obtenerUsuarioGuardado()
+    val usuarioIdGuardado = estadoDataStore.obtenerUsuarioId()
+    val rolGuardado = estadoDataStore.obtenerRol()
 
     init {
         // Al iniciar el ViewModel, cargamos el estado persistido desde DataStore
@@ -56,9 +65,16 @@ class EstadoViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun guardarSesion(iniciada: Boolean, nombre: String = "", correo: String = "", handle: String = "") {
+    fun guardarSesion(
+        iniciada: Boolean,
+        nombre: String = "",
+        correo: String = "",
+        handle: String = "",
+        usuarioId: Long? = null,
+        rol: String? = null
+    ) {
         viewModelScope.launch {
-            estadoDataStore.guardarSesion(iniciada, nombre, correo, handle)
+            estadoDataStore.guardarSesion(iniciada, nombre, correo, handle, usuarioId, rol)
             _sesionIniciada.value = iniciada
         }
     }
