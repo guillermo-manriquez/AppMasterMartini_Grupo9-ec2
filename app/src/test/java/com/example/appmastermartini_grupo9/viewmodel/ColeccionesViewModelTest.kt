@@ -11,7 +11,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Recetas guardadas y carpetas del usuario (ColeccionesViewModel). */
 class ColeccionesViewModelTest {
 
     private val viewModel = ColeccionesViewModel()

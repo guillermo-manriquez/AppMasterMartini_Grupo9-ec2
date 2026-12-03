@@ -9,11 +9,6 @@ import com.example.appmastermartini_grupo9.model.CursoGastronomico
 import com.example.appmastermartini_grupo9.model.InscripcionCurso
 import com.example.appmastermartini_grupo9.model.ResultadoQuiz
 
-/**
- * Implementación remota de [CursoRepository]: habla con ms-cursos vía Retrofit.
- * Recibe la API por constructor para reemplazarla por un mock en las pruebas.
- * Los DTO se convierten a modelos de la app en CursoMapper.kt.
- */
 class CursoRepositoryRemoto(
     private val api: CursoApiService = RetrofitClient.cursoApi
 ) : CursoRepository {

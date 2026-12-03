@@ -19,10 +19,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/**
- * Quiz final en CursosViewModel (M13). La corrección la hace el servidor (mock):
- * aquí se prueba que el ViewModel valida, envía en orden y refleja aprobado / reprobado.
- */
 class CursosQuizViewModelTest {
 
     @get:Rule
@@ -42,7 +38,6 @@ class CursosQuizViewModelTest {
         )
     )
 
-    // Todas las lecciones completas: el quiz está disponible
     private val lista = InscripcionCurso(id = 5, cursoId = 1, leccionesCompletadas = setOf(101, 102), quizDisponible = true)
 
     private lateinit var repository: CursoRepository
@@ -61,7 +56,7 @@ class CursosQuizViewModelTest {
     private fun estado() = viewModel.uiState.value
 
     private fun responderTodo() {
-        viewModel.elegirRespuesta(3, 1)   // se responde en desorden a propósito
+        viewModel.elegirRespuesta(3, 1)
         viewModel.elegirRespuesta(1, 1)
         viewModel.elegirRespuesta(2, 0)
     }
@@ -120,7 +115,6 @@ class CursosQuizViewModelTest {
         assertNull(quiz.resultado)
         coVerify(exactly = 0) { repository.enviarQuiz(any(), any(), any()) }
 
-        // Al responder, el error de esa pregunta desaparece
         viewModel.elegirRespuesta(2, 1)
         assertEquals(setOf("pregunta_3"), estado().quiz!!.errores.keys)
     }
@@ -155,7 +149,6 @@ class CursosQuizViewModelTest {
         assertEquals(33, estado().inscripciones.getValue(1).quizPorcentaje)
         assertNull(estado().mensaje)
 
-        // Con el resultado a la vista las respuestas quedan fijas
         viewModel.elegirRespuesta(1, 2)
         assertEquals(1, estado().quiz!!.respuestas[1])
 

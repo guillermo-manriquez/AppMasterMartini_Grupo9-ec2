@@ -3,11 +3,6 @@ package com.example.appmastermartini_grupo9.repository
 import com.example.appmastermartini_grupo9.R
 import com.example.appmastermartini_grupo9.model.ProductItem
 
-/**
- * Repositorio que suministra los datos del catálogo profesional de Master Martini Chile.
- *
- * Implementación local de [ProductRepository]: catálogo fijo en memoria.
- */
 class ProductRepositoryLocal : ProductRepository {
 
     override fun getFeaturedProducts(): List<ProductItem> {

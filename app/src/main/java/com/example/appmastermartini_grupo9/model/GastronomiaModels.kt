@@ -4,11 +4,6 @@ import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.Color
 
-/**
- * Modelo unificado de Receta en "Descubre":
- * Conviven las recetas oficiales de Master Martini (con sello verificado)
- * y las recetas subidas por los usuarios de la comunidad.
- */
 data class RecetaOficial(
     val id: Int,
     val titulo: String,
@@ -33,9 +28,6 @@ data class RecetaOficial(
     val colorCategoriaTexto: Color
 )
 
-/**
- * Comentario o respuesta dentro de un hilo del Foro en Comunidad (Lógica Threads).
- */
 data class ComentarioComunidad(
     val id: Int,
     val autor: String,
@@ -46,14 +38,9 @@ data class ComentarioComunidad(
     val parentComentarioId: Int? = null
 )
 
-/**
- * Publicación del Foro / Muro de Pasteleros en Comunidad (Estética Master Martini + Lógica Threads):
- * Consultas técnicas, datos de oficio y muestras de "Así me quedó"
- * enlazadas a recetas, productos, con hilos de respuestas conectadas y reposts.
- */
 data class PublicacionComunidad(
     val id: Int,
-    val tipoPublicacion: String = "Consulta técnica", // "Consulta técnica", "Dato de oficio", "Así me quedó"
+    val tipoPublicacion: String = "Consulta técnica",
     val autor: String,
     val rolAutor: String,
     val esOficialMartini: Boolean = false,
@@ -72,9 +59,6 @@ data class PublicacionComunidad(
     val comentarios: List<ComentarioComunidad> = emptyList()
 )
 
-/**
- * Lección individual dentro de un curso de formación gastronómica.
- */
 data class LeccionCurso(
     val id: Int,
     val numero: Int,
@@ -84,16 +68,14 @@ data class LeccionCurso(
     val contenido: String = "",
     @param:androidx.annotation.RawRes val videoRes: Int = 0,
     val videoUri: Uri? = null,
-    val modulo: Int = 1                 // número del módulo del curso al que pertenece
+    val modulo: Int = 1
 )
 
-/** Módulo de un curso: agrupa lecciones por tema. */
 data class ModuloCurso(
     val numero: Int,
     val titulo: String
 )
 
-/** Pregunta del quiz final. La respuesta correcta nunca llega a la app: corrige el servidor. */
 data class PreguntaQuiz(
     val id: Long,
     val numero: Int,
@@ -112,9 +94,6 @@ enum class EspecialidadCurso(val etiqueta: String) {
     PRODUCTOS_DE_HORNEO("Productos de horneo")
 }
 
-/**
- * Curso o taller de formación gastronómica en la sección Aprende (Cursos).
- */
 data class CursoGastronomico(
     val id: Int,
     val moduloNumero: Int,
@@ -142,10 +121,6 @@ data class CursoGastronomico(
     val preguntas: List<PreguntaQuiz> = emptyList()
 )
 
-/**
- * Inscripción del usuario en un curso, guardada en ms-cursos.
- * [terminada] es true cuando completó todas las lecciones Y aprobó el quiz final.
- */
 data class InscripcionCurso(
     val id: Long,
     val cursoId: Int,
@@ -157,7 +132,6 @@ data class InscripcionCurso(
     val quizPorcentaje: Int? = null
 )
 
-/** Resultado de rendir el quiz; [detalle] indica qué preguntas (en orden) se respondieron bien. */
 data class ResultadoQuiz(
     val correctas: Int,
     val total: Int,
@@ -165,12 +139,9 @@ data class ResultadoQuiz(
     val aprobado: Boolean,
     val detalle: List<Boolean>,
     val inscripcion: InscripcionCurso,
-    val certificado: Certificado? = null    // solo si este envío dejó (o ya tenía) el curso terminado
+    val certificado: Certificado? = null
 )
 
-/**
- * Colección personalizada creada por el usuario para organizar recetas guardadas.
- */
 data class CarpetaRecetas(
     val id: Int,
     val nombre: String,
@@ -181,9 +152,6 @@ data class CarpetaRecetas(
     val actualizadoHace: String = "Ahora"
 )
 
-/**
- * Borrador persistido en memoria mientras el usuario crea una receta para Descubre.
- */
 data class BorradorReceta(
     val nombre: String = "",
     val descripcion: String = "",
@@ -196,6 +164,5 @@ data class BorradorReceta(
     val imagenUri: Uri? = null,
     val videoRes: Int = 0,
     val videoUri: Uri? = null,
-    /** Solo CHEF y ADMIN: publicar con el sello de receta oficial Master Martini (M08). */
     val publicarComoOficial: Boolean = false
 )

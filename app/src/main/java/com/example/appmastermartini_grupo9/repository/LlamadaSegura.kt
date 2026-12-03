@@ -5,18 +5,10 @@ import com.google.gson.Gson
 import retrofit2.Response
 import java.io.IOException
 
-/**
- * Funciones de apoyo para TODOS los repositorios.
- * Convierten una respuesta HTTP de Retrofit en un Result de Kotlin:
- *  - Result.success(datos)  -> el servidor respondió 2xx
- *  - Result.failure(error)  -> el servidor respondió error o no hubo conexión
- * Así el ViewModel nunca tiene que lidiar con códigos HTTP ni excepciones.
- */
 
 const val MENSAJE_SIN_CONEXION =
     "No se pudo conectar con el servidor. Revisa que los microservicios estén encendidos."
 
-/** Para respuestas que traen cuerpo (GET, POST, PUT). */
 suspend fun <T> llamadaSegura(llamada: suspend () -> Response<T>): Result<T> {
     return try {
         val respuesta = llamada()
@@ -33,7 +25,6 @@ suspend fun <T> llamadaSegura(llamada: suspend () -> Response<T>): Result<T> {
     }
 }
 
-/** Para respuestas sin cuerpo (DELETE devuelve 204 No Content). */
 suspend fun llamadaSinCuerpo(llamada: suspend () -> Response<Unit>): Result<Unit> {
     return try {
         val respuesta = llamada()
@@ -46,7 +37,6 @@ suspend fun llamadaSinCuerpo(llamada: suspend () -> Response<Unit>): Result<Unit
     }
 }
 
-/** Lee el JSON de error del microservicio ({"status":404,"mensaje":"..."}) y extrae el mensaje. */
 fun mensajeDeError(respuesta: Response<*>): String {
     val texto = try {
         respuesta.errorBody()?.string()

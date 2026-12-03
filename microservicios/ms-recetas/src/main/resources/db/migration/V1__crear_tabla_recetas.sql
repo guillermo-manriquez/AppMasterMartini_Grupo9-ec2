@@ -1,4 +1,3 @@
--- Tabla de recetas técnicas (compatible con MySQL y H2 en modo MySQL)
 CREATE TABLE recetas (
     id                  BIGINT       NOT NULL AUTO_INCREMENT,
     titulo              VARCHAR(120) NOT NULL,

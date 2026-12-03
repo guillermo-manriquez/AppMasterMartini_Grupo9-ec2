@@ -5,10 +5,6 @@ import com.example.appmastermartini_grupo9.R
 import com.example.appmastermartini_grupo9.model.ComentarioComunidad
 import com.example.appmastermartini_grupo9.model.PublicacionComunidad
 
-/**
- * Foro de Comunidad inicial, en memoria.
- * Implementación local de [ComunidadRepository] (antes en MainViewModel.crearPublicacionesIniciales).
- */
 class ComunidadRepositoryLocal : ComunidadRepository {
 
     override fun obtenerLikesIniciales(): Set<Int> = setOf(201)

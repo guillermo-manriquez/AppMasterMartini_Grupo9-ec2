@@ -10,11 +10,6 @@ import com.example.appmastermartini_grupo9.data.remote.dto.UsuarioDto
 import com.example.appmastermartini_grupo9.data.remote.dto.UsuarioRequest
 import com.example.appmastermartini_grupo9.model.Rol
 
-/**
- * Repositorio de usuarios: único punto de acceso al microservicio ms-usuarios.
- *
- * Implementación remota de [UsuarioRepository]: habla con ms-usuarios vía Retrofit.
- */
 class UsuarioRepositoryRemoto(
     private val api: UsuarioApiService = RetrofitClient.usuarioApi
 ) : UsuarioRepository {

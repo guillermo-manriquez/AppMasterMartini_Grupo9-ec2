@@ -11,23 +11,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Pasos del flujo: pedir correo -> ingresar código y nueva clave -> listo. */
 enum class PasoRecuperacion { CORREO, CODIGO, LISTO }
 
 data class RecuperarClaveUiState(
     val paso: PasoRecuperacion = PasoRecuperacion.CORREO,
     val correo: String = "",
     val enviando: Boolean = false,
-    val errores: Map<String, String> = emptyMap(), // por campo, desde ValidadorAuth
-    val error: String? = null,                    // del servidor o de conexión
-    val mensaje: String? = null                   // informativo (ej. "se generó un código")
+    val errores: Map<String, String> = emptyMap(),
+    val error: String? = null,
+    val mensaje: String? = null
 )
 
-/**
- * Recuperación de contraseña con ms-usuarios (M09).
- * 1) POST /api/usuarios/recuperar genera un código de 6 dígitos (se imprime en la consola del servidor).
- * 2) POST /api/usuarios/restablecer cambia la clave con ese código.
- */
 class RecuperarClaveViewModel(
     private val repository: UsuarioRepository = UsuarioRepositoryRemoto()
 ) : ViewModel() {
@@ -35,7 +29,6 @@ class RecuperarClaveViewModel(
     private val _uiState = MutableStateFlow(RecuperarClaveUiState())
     val uiState: StateFlow<RecuperarClaveUiState> = _uiState.asStateFlow()
 
-    /** Abre el flujo desde el login, con el correo que el usuario ya hubiera escrito. */
     fun iniciar(correo: String = "") {
         _uiState.value = RecuperarClaveUiState(correo = correo.trim())
     }
@@ -59,7 +52,6 @@ class RecuperarClaveViewModel(
         }
     }
 
-    /** Pide otro código para el mismo correo (el anterior deja de servir). */
     fun reenviarCodigo() {
         solicitarCodigo(_uiState.value.correo)
     }
@@ -81,7 +73,6 @@ class RecuperarClaveViewModel(
         }
     }
 
-    /** "Cambiar correo": vuelve al primer paso. */
     fun volverAlCorreo() {
         _uiState.update { it.copy(paso = PasoRecuperacion.CORREO, errores = emptyMap(), error = null, mensaje = null) }
     }

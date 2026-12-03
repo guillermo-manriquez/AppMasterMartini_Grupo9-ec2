@@ -48,16 +48,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
 
-/**
- * =========================================================================
- * REPRODUCTOR FLUIDO DE VIDEO CON ANDROIDX MEDIA3 (EXOPLAYER)
- * Optimizado para recetas con video (pins de video / Don Saco Roto):
- * - Reproducción continua con loop suave.
- * - Control táctil: Pausa/Play con indicador animado.
- * - Botón flotante para silenciar o activar audio.
- * - Liberación automática de memoria al salir de la pantalla.
- * =========================================================================
- */
 @OptIn(UnstableApi::class)
 @Composable
 fun MartiniVideoPlayer(
@@ -67,7 +57,7 @@ fun MartiniVideoPlayer(
     autoPlay: Boolean = true,
     initialMuted: Boolean = false,
     contentDescription: String = "Video de receta",
-    onReproducir: () -> Unit = {}          // avisa cuando el usuario inicia la reproducción
+    onReproducir: () -> Unit = {}
 ) {
     val context = LocalContext.current
 
@@ -95,7 +85,6 @@ fun MartiniVideoPlayer(
         }
     }
 
-    // Efecto para ocultar el indicador central de play/pause después de 700ms
     LaunchedEffect(showPlayPauseIndicator) {
         if (showPlayPauseIndicator) {
             delay(700)
@@ -152,7 +141,6 @@ fun MartiniVideoPlayer(
             modifier = Modifier.fillMaxSize()
         )
 
-        // Indicador central animado de Play / Pausa al tocar
         AnimatedVisibility(
             visible = showPlayPauseIndicator,
             enter = fadeIn(),
@@ -175,7 +163,6 @@ fun MartiniVideoPlayer(
             }
         }
 
-        // Botón flotante para silenciar o activar audio (esquina superior derecha, bajo la barra de acciones)
         Surface(
             onClick = {
                 isMuted = !isMuted

@@ -84,16 +84,6 @@ import com.example.appmastermartini_grupo9.viewmodel.ComunidadViewModel
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
 
-/**
- * =========================================================================
- * DETALLE DE RECETA OFICIAL (PLAN UX/UI PÁGINA 6)
- * - Prioriza fotografía, ingredientes, preparación, tiempo, nivel y
- *   productos Master Martini asociados.
- * - Al final incorpora la sección contextual "Conversación", mostrando
- *   el número de comentarios y permitiendo abrir el hilo en Comunidad
- *   sin forzar redirecciones automáticas.
- * =========================================================================
- */
 @Composable
 fun RecetaDetalleScreen(
     recetaId: Int,
@@ -159,7 +149,6 @@ fun RecetaDetalleScreen(
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
     ) {
-        // 1. Cabecera multimedia: En video ocupa pantalla completa (100% de la altura); en foto 320.dp
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -192,7 +181,6 @@ fun RecetaDetalleScreen(
                 )
             }
 
-            // Degradado superior para botones de volver y guardar
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -208,7 +196,6 @@ fun RecetaDetalleScreen(
                     )
             )
 
-            // Barra superior flotante (Volver y Guardar)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -284,7 +271,6 @@ fun RecetaDetalleScreen(
                 }
             }
 
-            // Si es video, overlay inferior informativo con título y sugerencia de deslizar
             if (tieneVideo) {
                 Box(
                     modifier = Modifier
@@ -362,7 +348,6 @@ fun RecetaDetalleScreen(
                             overflow = TextOverflow.Ellipsis
                         )
 
-                        // Indicador "Baja para ver la receta"
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -398,14 +383,12 @@ fun RecetaDetalleScreen(
             }
         }
 
-        // 2. Cuerpo editorial de la receta
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(PaddingValues(horizontal = 22.dp, vertical = 22.dp)),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Categoría + Autoría (Oficial verificada o Usuario) + Título + Descripción
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -434,10 +417,8 @@ fun RecetaDetalleScreen(
                             if (receta.esOficialMartini) {
                                 viewModel.navigateTo(Screen.Profile)
                             } else if (esDonSacoRoto) {
-                                // Abre el perfil propio de Don Saco Roto (con su foto comiendo nachos)
                                 viewModel.navigateTo(Screen.PerfilCreador("Don Saco Roto"))
                             } else if (esMiPropiaReceta) {
-                                // Abre mi propio perfil (Valentina Soto)
                                 viewModel.navigateTo(Screen.CamaraFoto)
                             } else {
                                 viewModel.navigateTo(Screen.PerfilCreador(receta.autor))
@@ -531,7 +512,6 @@ fun RecetaDetalleScreen(
                 )
             }
 
-            // Ficha rápida: Tiempo · Nivel · Porciones
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
@@ -562,7 +542,6 @@ fun RecetaDetalleScreen(
                 }
             }
 
-            // Productos Master Martini utilizados (enlace contextual con Productos)
             if (productosAsociados.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
@@ -611,7 +590,6 @@ fun RecetaDetalleScreen(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
 
-            // Ingredientes interactivos
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = "Ingredientes",
@@ -656,7 +634,6 @@ fun RecetaDetalleScreen(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
 
-            // Pasos de preparación
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(
                     text = "Preparación paso a paso",
@@ -698,7 +675,6 @@ fun RecetaDetalleScreen(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // 3. Sección de Comentarios en tiempo real (directa en la receta)
             Surface(
                 shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
@@ -804,7 +780,6 @@ fun RecetaDetalleScreen(
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
                                                 )
-                                                // Moderación (ADMIN): borrar comentarios de cualquier usuario
                                                 if (rol.puedeEliminarComentariosAjenos && hiloAsociado != null) {
                                                     IconButton(
                                                         onClick = { comunidadViewModel.eliminarComentario(hiloAsociado.id, comentario.id, rol) },
@@ -831,9 +806,7 @@ fun RecetaDetalleScreen(
                         }
                     }
 
-                    // Comentar requiere cuenta: un invitado solo lee (Rol.puedeComentar)
                     if (rol.puedeComentar) {
-                        // Campo para escribir y enviar un comentario directamente
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,

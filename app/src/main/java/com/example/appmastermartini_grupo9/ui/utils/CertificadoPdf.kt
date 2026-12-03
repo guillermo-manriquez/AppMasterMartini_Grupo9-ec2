@@ -14,25 +14,17 @@ import com.example.appmastermartini_grupo9.model.Certificado
 import com.example.appmastermartini_grupo9.model.FormatoCertificado
 import java.io.File
 
-/**
- * Exportación del certificado (M14): dibuja un PDF A4 horizontal con la marca Master Martini
- * usando android.graphics.pdf.PdfDocument y lo comparte con Intent.ACTION_SEND
- * a través del FileProvider de la app (cache-path "." en res/xml/file_paths.xml).
- */
 object CertificadoPdf {
 
-    // A4 horizontal en puntos (1/72 de pulgada)
     private const val ANCHO = 842
     private const val ALTO = 595
 
-    // Colores de marca (mismos valores que ui/theme/Color.kt, como ARGB para android.graphics)
     private const val VERDE = 0xFF004D42.toInt()
     private const val VERDE_OSCURO = 0xFF001311.toInt()
     private const val DORADO = 0xFFB69F58.toInt()
     private const val CREMA = 0xFFF8F8F2.toInt()
     private const val GRIS = 0xFF304148.toInt()
 
-    /** Genera el PDF en la caché de la app (carpeta certificados/) y devuelve el archivo. */
     fun generar(context: Context, certificado: Certificado): File {
         val documento = PdfDocument()
         try {
@@ -49,7 +41,6 @@ object CertificadoPdf {
         }
     }
 
-    /** Genera el PDF y abre el selector de Android para compartirlo (correo, WhatsApp, Drive...). */
     fun compartir(context: Context, certificado: Certificado) {
         val archivo = generar(context, certificado)
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", archivo)
@@ -72,7 +63,6 @@ object CertificadoPdf {
     private fun dibujar(context: Context, canvas: Canvas, c: Certificado) {
         val centro = ANCHO / 2f
 
-        // Fondo crema y doble marco (verde y dorado)
         canvas.drawColor(CREMA)
         val marco = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
         marco.color = VERDE; marco.strokeWidth = 10f
@@ -80,7 +70,6 @@ object CertificadoPdf {
         marco.color = DORADO; marco.strokeWidth = 2f
         canvas.drawRect(RectF(32f, 32f, ANCHO - 32f, ALTO - 32f), marco)
 
-        // Logo de la marca (vector drawable); si no se puede dibujar, se sigue sin él
         runCatching {
             ContextCompat.getDrawable(context, R.drawable.logo)?.let { logo ->
                 val lado = 64
@@ -110,7 +99,6 @@ object CertificadoPdf {
         canvas.drawText("Se certifica que", centro, 228f, texto(14f, GRIS, cursiva = true))
         canvas.drawText(ajustar(c.usuarioNombre, 40), centro, 272f, texto(30f, VERDE, negrita = true))
 
-        // Línea dorada bajo el nombre
         val linea = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = DORADO; strokeWidth = 1.5f }
         canvas.drawLine(centro - 190f, 286f, centro + 190f, 286f, linea)
 
@@ -121,7 +109,6 @@ object CertificadoPdf {
             centro, 382f, texto(13f, GRIS)
         )
 
-        // Pie: fecha (izquierda), sello (centro), código (derecha)
         val pieY = 480f
         canvas.drawLine(110f, pieY, 290f, pieY, linea)
         canvas.drawText(c.fechaLegible, 200f, pieY - 8f, texto(13f, VERDE_OSCURO, negrita = true))
@@ -143,7 +130,6 @@ object CertificadoPdf {
         )
     }
 
-    // Recorta textos muy largos para que no se salgan de la página
     private fun ajustar(texto: String, maximo: Int): String =
         if (texto.length <= maximo) texto else texto.take(maximo - 1).trimEnd() + "…"
 }

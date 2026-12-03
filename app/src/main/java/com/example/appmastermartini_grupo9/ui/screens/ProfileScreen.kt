@@ -60,11 +60,6 @@ import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenDark
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
 
-/**
- * =========================================================================
- * B · PRODUCTOS — CATÁLOGO PROFESIONAL CON BARRA ESTILO PINTEREST
- * =========================================================================
- */
 @Composable
 fun ProfileScreen(
     navController: NavController = rememberNavController(),

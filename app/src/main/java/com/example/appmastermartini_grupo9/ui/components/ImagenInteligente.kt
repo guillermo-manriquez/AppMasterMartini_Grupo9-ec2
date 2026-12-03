@@ -23,11 +23,6 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.appmastermartini_grupo9.R
 
-/**
- * Componente reutilizable ImagenInteligente (Guía 13).
- * Muestra la imagen de perfil en forma circular.
- * Si no hay imagen seleccionada o capturada, muestra un icono por defecto.
- */
 @Composable
 fun ImagenInteligente(
     imagenUri: Uri?,
@@ -43,7 +38,6 @@ fun ImagenInteligente(
         contentAlignment = Alignment.Center
     ) {
         if (imagenUri != null) {
-            // Carga y renderizado de la imagen desde el Uri nativo
             AsyncImage(
                 model = imagenUri,
                 contentDescription = "Foto de Perfil Master Martini",
@@ -53,7 +47,6 @@ fun ImagenInteligente(
                 contentScale = ContentScale.Crop
             )
         } else {
-            // Foto de perfil unificada por defecto (la misma de la sección Perfil)
             Image(
                 painter = painterResource(id = R.drawable.receta_pasteleria),
                 contentDescription = "Foto de perfil",

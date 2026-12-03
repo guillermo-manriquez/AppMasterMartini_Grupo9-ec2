@@ -9,11 +9,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 
-/**
- * Los ViewModel lanzan corrutinas en viewModelScope, que usa Dispatchers.Main.
- * En una prueba unitaria (JVM, sin Android) no existe el hilo Main,
- * así que esta regla lo reemplaza por un dispatcher de pruebas.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainDispatcherRule(
     private val dispatcher: TestDispatcher = UnconfinedTestDispatcher()

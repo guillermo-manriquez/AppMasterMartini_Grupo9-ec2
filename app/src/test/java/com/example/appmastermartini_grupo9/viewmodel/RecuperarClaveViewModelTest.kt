@@ -15,7 +15,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** Flujo de recuperación de contraseña (M09): éxito y error de cada paso. */
 class RecuperarClaveViewModelTest {
 
     @get:Rule
@@ -32,7 +31,6 @@ class RecuperarClaveViewModelTest {
         viewModel.solicitarCodigo(correo)
     }
 
-    // ---------- Paso 1: pedir el código ----------
 
     @Test
     fun `iniciar parte en el paso correo con el correo del login`() {
@@ -78,7 +76,6 @@ class RecuperarClaveViewModelTest {
         assertFalse(estado.enviando)
     }
 
-    // ---------- Paso 2: código y nueva clave ----------
 
     @Test
     fun `restablecer correcto termina en el paso listo`() = runTest {

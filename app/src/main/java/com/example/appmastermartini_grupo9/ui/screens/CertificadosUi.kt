@@ -78,26 +78,16 @@ import com.example.appmastermartini_grupo9.ui.theme.MartiniTeal
 import com.example.appmastermartini_grupo9.ui.utils.CertificadoPdf
 import kotlin.math.sin
 
-/*
- * Certificados (M14): pantalla de felicitación al terminar un curso, la tarjeta del certificado
- * y la sección "Mis certificados" del perfil. Los datos vienen de CursosViewModel.
- */
 
-/** Genera el PDF y abre "Compartir"; si algo falla se avisa con un Toast. */
 fun compartirCertificado(context: Context, certificado: Certificado) {
     runCatching { CertificadoPdf.compartir(context, certificado) }
         .onFailure { Toast.makeText(context, "No se pudo generar el PDF del certificado", Toast.LENGTH_LONG).show() }
 }
 
-/**
- * Pantalla completa que aparece al aprobar el quiz que termina el curso:
- * trofeo con rebote, confeti cayendo y el certificado que sube desde abajo.
- */
 @Composable
 fun PantallaFelicitacion(certificado: Certificado, onCerrar: () -> Unit) {
     val context = LocalContext.current
 
-    // Trofeo: entra con un rebote (escala 0 -> 1 con resorte)
     val escalaTrofeo = remember { Animatable(0f) }
     var mostrarCertificado by remember { mutableStateOf(false) }
     LaunchedEffect(certificado.codigo) {
@@ -188,7 +178,6 @@ fun PantallaFelicitacion(certificado: Certificado, onCerrar: () -> Unit) {
     }
 }
 
-/** Confeti de colores de marca que cae sin parar detrás del contenido. */
 @Composable
 private fun Confeti(modifier: Modifier = Modifier) {
     val transicion = rememberInfiniteTransition(label = "confeti")
@@ -202,7 +191,6 @@ private fun Confeti(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val piezas = 36
         for (i in 0 until piezas) {
-            // Cada pieza tiene su columna, velocidad y desfase fijos (derivados de i), así no salta entre cuadros
             val x = size.width * ((i * 37 % piezas) + 0.5f) / piezas
             val desfase = (i * 0.137f) % 1f
             val velocidad = 0.7f + (i % 4) * 0.15f
@@ -217,7 +205,6 @@ private fun Confeti(modifier: Modifier = Modifier) {
     }
 }
 
-/** El certificado como "diploma": crema con marco verde y dorado, igual que el PDF. */
 @Composable
 fun TarjetaCertificado(certificado: Certificado, modifier: Modifier = Modifier) {
     Surface(
@@ -294,9 +281,6 @@ private fun DatoPie(titulo: String, valor: String, alFinal: Boolean = false) {
     }
 }
 
-/**
- * Sección "Mis certificados" del perfil. Al tocar uno se abre en un diálogo con el botón de compartir.
- */
 @Composable
 fun SeccionMisCertificados(
     certificados: List<Certificado>,
@@ -309,50 +293,55 @@ fun SeccionMisCertificados(
     val context = LocalContext.current
     var abierto by remember { mutableStateOf<Certificado?>(null) }
 
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = MartiniGoldAccent)
-            Spacer(Modifier.size(8.dp))
-            Text(
-                "Mis certificados",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f)
-            )
-            if (certificados.isNotEmpty()) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 2.dp
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = MartiniGoldAccent)
+                Spacer(Modifier.size(8.dp))
                 Text(
-                    "${certificados.size}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    "Mis certificados",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
                 )
+                if (certificados.isNotEmpty()) {
+                    Text(
+                        "${certificados.size}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
-        }
 
-        when {
-            cargando && certificados.isEmpty() -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(modifier = Modifier.size(28.dp))
-            }
-            error != null && certificados.isEmpty() -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "No se pudieron cargar tus certificados.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.weight(1f)
-                )
-                TextButton(onClick = onReintentar) { Text("Reintentar") }
-            }
-            certificados.isEmpty() -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "Termina un curso y aprueba su quiz final para obtener tu primer certificado.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
-                TextButton(onClick = onIrACursos) { Text("Ver cursos") }
-            }
-            else -> certificados.forEach { certificado ->
-                FilaCertificado(certificado, onClick = { abierto = certificado })
+            when {
+                cargando && certificados.isEmpty() -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(modifier = Modifier.size(28.dp))
+                }
+                error != null && certificados.isEmpty() -> Column {
+                    Text(
+                        "No se pudieron cargar tus certificados.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(onClick = onReintentar) { Text("Reintentar") }
+                }
+                certificados.isEmpty() -> Column {
+                    Text(
+                        "Termina un curso y aprueba su quiz final para obtener tu primer certificado.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(onClick = onIrACursos) { Text("Ver cursos") }
+                }
+                else -> certificados.forEach { certificado ->
+                    FilaCertificado(certificado, onClick = { abierto = certificado })
+                }
             }
         }
     }

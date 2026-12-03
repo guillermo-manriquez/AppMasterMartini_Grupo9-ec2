@@ -43,10 +43,6 @@ import com.example.appmastermartini_grupo9.model.Rol
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.viewmodel.AdministracionViewModel
 
-/**
- * Panel de administración (M08, solo ADMIN): lista las cuentas de ms-usuarios y permite
- * cambiar su rol. La propia cuenta no se puede cambiar (el servidor también responde 409).
- */
 @Composable
 fun AdministracionRolesDialogo(
     usuarioIdActual: Long?,

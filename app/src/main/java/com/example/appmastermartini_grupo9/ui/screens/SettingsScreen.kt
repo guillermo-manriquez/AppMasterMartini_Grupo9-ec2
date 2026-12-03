@@ -54,12 +54,6 @@ import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.viewmodel.EstadoViewModel
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 
-/**
- * =========================================================================
- * PANTALLA DE CONFIGURACIÓN, INFORMACIÓN CORPORATIVA Y ACCESIBILIDAD
- * Master Martini Chile - Insumos para Panadería, Pastelería y Chocolatería
- * =========================================================================
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -112,7 +106,6 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Título o texto principal
             Text(
                 text = "Master Martini Chile / Grupo Unigrà",
                 style = MaterialTheme.typography.titleLarge,
@@ -123,7 +116,6 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // SECCIÓN DE ACCESIBILIDAD: TAMAÑO DE TEXTO
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -201,7 +193,6 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // Tarjeta con datos corporativos oficiales
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -249,7 +240,6 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Botón para volver al Inicio (Home)
             Button(
                 onClick = { viewModel.navigateTo(Screen.Home) },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
@@ -260,7 +250,6 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Botón para ir al Catálogo / Perfil
             Button(
                 onClick = { viewModel.navigateTo(Screen.Profile) },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),

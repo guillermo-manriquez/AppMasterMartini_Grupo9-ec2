@@ -3,7 +3,6 @@ package com.example.appmastermartini_grupo9.viewmodel
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Preferencias, notificaciones y privacidad (ConfiguracionViewModel). */
 class ConfiguracionViewModelTest {
 
     private val viewModel = ConfiguracionViewModel()

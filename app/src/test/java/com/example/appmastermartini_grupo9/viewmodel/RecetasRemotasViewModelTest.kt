@@ -15,11 +15,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/**
- * Prueba la lógica del ViewModel del CRUD de recetas.
- * Se MOCKEA el RecetaRepository (MockK) para controlar qué "responde el servidor"
- * y verificar cómo cambia el estado de la pantalla (uiState).
- */
 class RecetasRemotasViewModelTest {
 
     @get:Rule

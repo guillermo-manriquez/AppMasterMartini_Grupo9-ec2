@@ -18,10 +18,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/**
- * Pruebas de CursosViewModel: el repositorio (interfaz CursoRepository) es un mock de MockK,
- * así se simulan las respuestas de ms-cursos sin servidor.
- */
 class CursosViewModelTest {
 
     @get:Rule
@@ -55,7 +51,6 @@ class CursosViewModelTest {
 
     private fun estado() = viewModel.uiState.value
 
-    // ------------------------------ catálogo ------------------------------
 
     @Test
     fun `al iniciar carga el catalogo del servidor como invitado`() {
@@ -89,7 +84,6 @@ class CursosViewModelTest {
         assertNull(vm.uiState.value.error)
     }
 
-    // ------------------------------ invitado ------------------------------
 
     @Test
     fun `invitado que intenta inscribirse o completar recibe pedido de login`() {
@@ -113,7 +107,6 @@ class CursosViewModelTest {
         assertTrue(estado().pedirLogin)
     }
 
-    // ------------------------------ usuario logueado ------------------------------
 
     @Test
     fun `al establecer el usuario carga su progreso guardado en el servidor`() {
@@ -146,7 +139,7 @@ class CursosViewModelTest {
         viewModel.establecerUsuario(7)
 
         viewModel.inscribirCurso(1)
-        viewModel.inscribirCurso(1) // ya inscrito: no vuelve a llamar
+        viewModel.inscribirCurso(1)
 
         assertEquals(setOf(1), estado().inscritos)
         coVerify(exactly = 1) { repository.inscribir(1, 7) }
@@ -161,7 +154,7 @@ class CursosViewModelTest {
         viewModel.inscribirCurso(1)
 
         assertEquals("El usuario 7 ya está inscrito en el curso 1", estado().mensaje)
-        coVerify(exactly = 2) { repository.obtenerInscripciones(7) } // al establecer usuario y al fallar
+        coVerify(exactly = 2) { repository.obtenerInscripciones(7) }
         viewModel.mensajeMostrado()
         assertNull(estado().mensaje)
     }
@@ -234,7 +227,6 @@ class CursosViewModelTest {
         assertFalse(estado().cursos.first { it.id == 1 }.lecciones.first { it.id == 101 }.completada)
     }
 
-    // ------------------------------ membresía Pro ------------------------------
 
     @Test
     fun `suscripcion pro se activa, se desactiva y se cancela`() {

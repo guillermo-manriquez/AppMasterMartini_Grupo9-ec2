@@ -20,10 +20,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/**
- * Pruebas de EstadoViewModel con un EstadoDataStore mockeado (MockK).
- * Los Flow del mock son MutableStateFlow, así se puede simular lo que hay "guardado en disco".
- */
 class EstadoViewModelTest {
 
     @get:Rule

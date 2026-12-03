@@ -9,14 +9,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.appmastermartini_grupo9.R
 
-/**
- * =========================================================================
- * SISTEMA TIPOGRÁFICO MINIMALISTA & SOFT - MASTER MARTINI CHILE
- * Inspirado en el minimalismo limpio y amigable de Uber / Recetas Nestlé:
- * - Plus Jakarta Sans: Curvas suaves, modernas y equilibradas para titulares y UI.
- * - DM Sans: Geometría redondeada y súper relajada para cuerpo, buscadores y pills.
- * =========================================================================
- */
 
 val PlusJakartaSansFamily = FontFamily(
     Font(R.font.plus_jakarta_sans_regular, FontWeight.Normal),
@@ -31,7 +23,6 @@ val DmSansFamily = FontFamily(
     Font(R.font.dm_sans_bold, FontWeight.Bold)
 )
 
-// Familias adicionales disponibles en el laboratorio de tipografía
 val CormorantGaramondFamily = FontFamily(
     Font(R.font.cormorant_garamond_semibold, FontWeight.SemiBold),
     Font(R.font.cormorant_garamond_bold, FontWeight.Bold),

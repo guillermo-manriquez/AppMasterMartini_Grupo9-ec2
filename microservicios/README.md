@@ -13,7 +13,7 @@ Backend de la app Android **Master Martini** (Duoc UC, DSY1105). Son tres micros
 ## Estructura de cada servicio
 
 ```
-src/main/java/cl/duoc/mastermartini/<servicio>/
+src/main/java/mastermartini/<servicio>/
 ├── controller/   Endpoints REST (reciben y responden JSON)
 ├── service/      Lógica de negocio
 ├── repository/   Acceso a datos (Spring Data JPA)

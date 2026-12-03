@@ -5,13 +5,6 @@ import com.example.appmastermartini_grupo9.data.remote.RetrofitClient
 import com.example.appmastermartini_grupo9.data.remote.dto.RecetaDto
 import com.example.appmastermartini_grupo9.data.remote.dto.RecetaRequest
 
-/**
- * Repositorio de recetas: único punto de acceso al microservicio ms-recetas.
- * Recibe la interfaz de Retrofit por constructor; así en las pruebas unitarias
- * se reemplaza por un mock (MockK) sin necesitar el servidor real.
- *
- * Implementación remota de [RecetaRepository]: habla con ms-recetas vía Retrofit.
- */
 class RecetaRepositoryRemoto(
     private val api: RecetaApiService = RetrofitClient.recetaApi
 ) : RecetaRepository {

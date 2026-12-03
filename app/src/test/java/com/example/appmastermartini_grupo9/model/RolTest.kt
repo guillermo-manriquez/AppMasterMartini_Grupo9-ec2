@@ -5,10 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Permisos de cada uno de los 4 roles (M08). */
 class RolTest {
 
-    /** Tabla de permisos esperada: una fila por rol, en el orden INVITADO, CLIENTE, CHEF, ADMIN. */
     private fun permisos(rol: Rol) = listOf(
         rol.puedeComentar,
         rol.puedePublicar,
@@ -45,11 +43,9 @@ class RolTest {
 
     @Test
     fun `eliminar receta segun el rol, si es propia y si es oficial`() {
-        // Propia: cualquiera con cuenta
         Rol.asignables.forEach { assertTrue(it.puedeEliminarReceta(esPropia = true, esOficial = false)) }
         assertTrue(Rol.CHEF.puedeEliminarReceta(esPropia = true, esOficial = true))
         assertFalse(Rol.INVITADO.puedeEliminarReceta(esPropia = true, esOficial = false))
-        // Ajena: solo el moderador, y nunca una oficial
         assertFalse(Rol.CLIENTE.puedeEliminarReceta(esPropia = false, esOficial = false))
         assertFalse(Rol.CHEF.puedeEliminarReceta(esPropia = false, esOficial = false))
         assertTrue(Rol.ADMIN.puedeEliminarReceta(esPropia = false, esOficial = false))
@@ -68,7 +64,6 @@ class RolTest {
         assertEquals(Rol.CLIENTE, Rol.desdeTexto(null))
         assertEquals(Rol.CLIENTE, Rol.desdeTexto(""))
         assertEquals(Rol.CLIENTE, Rol.desdeTexto("JEFE"))
-        // INVITADO no existe en el servidor: una cuenta con sesión no queda como invitado
         assertEquals(Rol.CLIENTE, Rol.desdeTexto("INVITADO"))
     }
 

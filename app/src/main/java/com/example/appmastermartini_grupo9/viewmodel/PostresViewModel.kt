@@ -19,15 +19,11 @@ data class PostresUiState(
     val detalle: PostreDto? = null,
     val cargandoDetalle: Boolean = false
 ) {
-    /** Lista filtrada por el texto del buscador (sin distinguir mayúsculas). */
     val postresFiltrados: List<PostreDto>
         get() = if (busqueda.isBlank()) postres
         else postres.filter { it.strMeal.contains(busqueda.trim(), ignoreCase = true) }
 }
 
-/**
- * ViewModel de la API externa TheMealDB ("Postres del mundo").
- */
 class PostresViewModel(
     private val repository: PostresRepository = PostresRepositoryRemoto()
 ) : ViewModel() {

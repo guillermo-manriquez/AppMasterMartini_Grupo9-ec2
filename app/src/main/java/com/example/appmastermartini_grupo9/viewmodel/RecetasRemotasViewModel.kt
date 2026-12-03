@@ -13,22 +13,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Todo lo que la pantalla "Recetario Martini" necesita para dibujarse. */
 data class RecetasUiState(
     val cargando: Boolean = false,
     val recetas: List<RecetaDto> = emptyList(),
-    val categoriaFiltro: String? = null,      // null = todas
-    val error: String? = null,                // error al cargar la lista
-    val mensaje: String? = null,              // avisos cortos (Snackbar)
+    val categoriaFiltro: String? = null,
+    val error: String? = null,
+    val mensaje: String? = null,
     val guardando: Boolean = false,
-    val guardadoExitoso: Boolean = false,     // la UI lo usa para cerrar el formulario
+    val guardadoExitoso: Boolean = false,
     val formulario: RecetaFormulario = RecetaFormulario()
 )
 
-/**
- * ViewModel del CRUD de recetas contra el microservicio ms-recetas.
- * La pantalla solo llama funciones y observa [uiState]; nunca habla con Retrofit directamente.
- */
 class RecetasRemotasViewModel(
     private val repository: RecetaRepository = RecetaRepositoryRemoto()
 ) : ViewModel() {
@@ -36,7 +31,6 @@ class RecetasRemotasViewModel(
     private val _uiState = MutableStateFlow(RecetasUiState())
     val uiState: StateFlow<RecetasUiState> = _uiState.asStateFlow()
 
-    // ------------------------------ LEER (GET) ------------------------------
     fun cargarRecetas() {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true, error = null) }
@@ -51,7 +45,6 @@ class RecetasRemotasViewModel(
         cargarRecetas()
     }
 
-    // ------------------------------ FORMULARIO ------------------------------
     fun nuevoFormulario() {
         _uiState.update { it.copy(formulario = RecetaFormulario(), guardadoExitoso = false) }
     }
@@ -60,7 +53,6 @@ class RecetasRemotasViewModel(
         _uiState.update { it.copy(formulario = RecetaFormulario.desde(receta), guardadoExitoso = false) }
     }
 
-    /** Actualiza un campo del formulario y borra los errores ya mostrados. */
     fun onFormularioChange(cambio: (RecetaFormulario) -> RecetaFormulario) {
         _uiState.update { it.copy(formulario = cambio(it.formulario).copy(errores = emptyMap())) }
     }
@@ -71,7 +63,6 @@ class RecetasRemotasViewModel(
         return errores.isEmpty()
     }
 
-    // --------------------------- CREAR / ACTUALIZAR (POST / PUT) ---------------------------
     fun guardarReceta(autorNombre: String, autorId: Long? = null) {
         if (!validarFormulario()) return
         val form = _uiState.value.formulario
@@ -88,7 +79,7 @@ class RecetasRemotasViewModel(
                 .onSuccess {
                     val texto = if (form.esEdicion) "Receta actualizada" else "Receta publicada en el servidor"
                     _uiState.update { it.copy(guardando = false, guardadoExitoso = true, mensaje = texto) }
-                    cargarRecetas() // refrescamos la lista con lo que quedó en la base de datos
+                    cargarRecetas()
                 }
                 .onFailure { e ->
                     _uiState.update { it.copy(guardando = false, mensaje = e.message) }
@@ -96,7 +87,6 @@ class RecetasRemotasViewModel(
         }
     }
 
-    // ------------------------------ ELIMINAR (DELETE) ------------------------------
     fun eliminarReceta(id: Long) {
         viewModelScope.launch {
             repository.eliminarReceta(id)

@@ -45,12 +45,6 @@ import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.viewmodel.PasoRecuperacion
 import com.example.appmastermartini_grupo9.viewmodel.RecuperarClaveViewModel
 
-/**
- * Diálogo de recuperación de contraseña (M09), en tres pasos:
- * 1) correo -> 2) código de 6 dígitos + nueva clave -> 3) éxito y volver al login.
- * El código lo imprime ms-usuarios en su consola (no hay servidor de correo).
- * Las validaciones las hace el ViewModel con [ValidadorAuth]; aquí solo se muestran.
- */
 @Composable
 fun RecuperarClaveDialogo(
     viewModel: RecuperarClaveViewModel,
@@ -180,7 +174,6 @@ fun RecuperarClaveDialogo(
                     }
                 }
 
-                // Error del servidor (código incorrecto, sin conexión...)
                 estado.error?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                 }

@@ -18,11 +18,6 @@ import com.example.appmastermartini_grupo9.model.PreguntaQuiz
 import com.example.appmastermartini_grupo9.model.ResultadoQuiz
 import java.util.Locale
 
-/**
- * Conversión de los DTO de ms-cursos a los modelos que usa la UI.
- * El servidor manda datos "neutros" (precio en pesos, colores "#RRGGBB", nombre de la imagen)
- * y aquí se transforman a lo que necesita Compose (texto del precio, Long ARGB, id de drawable).
- */
 
 fun CursoDto.aCurso(): CursoGastronomico {
     val leccionesApp = lecciones.sortedBy { it.numero }.map { it.aLeccion() }
@@ -98,21 +93,15 @@ fun CertificadoDto.aCertificado(): Certificado = Certificado(
     fechaEmision = fechaEmision
 )
 
-/** 0 -> "Gratis"; 7990 -> "$7.990 CLP" */
 fun textoPrecio(pesos: Int): String =
     if (pesos == 0) "Gratis" else "$" + String.format(Locale.US, "%,d", pesos).replace(',', '.') + " CLP"
 
-/** "#5C3828" -> 0xFF5C3828 (opaco). Si viene null o mal escrito, usa [porDefecto]. */
 fun colorArgb(hex: String?, porDefecto: Long): Long {
     val limpio = hex?.removePrefix("#") ?: return porDefecto
     if (limpio.length != 6) return porDefecto
     return limpio.toLongOrNull(16)?.let { 0xFF000000L or it } ?: porDefecto
 }
 
-/**
- * Nombre de imagen que manda el servidor -> drawable de la app.
- * Es un mapa explícito (y no getIdentifier) para que el compilador valide que cada imagen existe.
- */
 @DrawableRes
 fun imagenCurso(nombre: String?): Int = when (nombre) {
     "curso_bombones_finitos" -> R.drawable.curso_bombones_finitos
@@ -123,10 +112,9 @@ fun imagenCurso(nombre: String?): Int = when (nombre) {
     "curso_mousse_bravocrem" -> R.drawable.curso_mousse_bravocrem
     "receta_gelato" -> R.drawable.receta_gelato
     "receta_ricette_hero" -> R.drawable.receta_ricette_hero
-    else -> R.drawable.receta_pasteleria // también es la imagen del curso 7
+    else -> R.drawable.receta_pasteleria
 }
 
-/** Nombre de video que manda el servidor -> recurso raw. 0 = la lección no tiene video. */
 @RawRes
 fun videoLeccion(nombre: String?): Int = when (nombre) {
     "video_don_saco_roto_1" -> R.raw.video_don_saco_roto_1

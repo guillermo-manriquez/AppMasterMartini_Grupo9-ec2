@@ -19,10 +19,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/**
- * Certificados en CursosViewModel (M14): carga de "Mis certificados", error y reintento,
- * y la felicitación con el certificado recién emitido al aprobar el quiz.
- */
 class CertificadosViewModelTest {
 
     @get:Rule
@@ -150,7 +146,7 @@ class CertificadosViewModelTest {
 
         assertNull(estado().certificadoNuevo)
         assertNull(estado().quiz)
-        assertEquals(1, estado().certificados.size) // sigue en "Mis certificados"
+        assertEquals(1, estado().certificados.size)
     }
 
     @Test

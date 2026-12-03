@@ -53,7 +53,6 @@ data class FloatingNavItem(
     val unselectedIcon: ImageVector
 )
 
-/** Accesos rápidos de las pantallas secundarias, con regreso a Descubre. */
 @Composable
 fun FloatingBottomBar(
     selectedRoute: String,

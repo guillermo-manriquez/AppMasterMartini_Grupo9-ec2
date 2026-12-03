@@ -46,11 +46,6 @@ import com.example.appmastermartini_grupo9.model.OpcionesReceta
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.viewmodel.RecetasRemotasViewModel
 
-/**
- * Formulario para CREAR (POST) o EDITAR (PUT) una receta en ms-recetas.
- * El estado del formulario vive en RecetasRemotasViewModel (MVVM):
- * la pantalla solo muestra el estado y avisa los cambios.
- */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun RecetaFormScreen(
@@ -63,14 +58,12 @@ fun RecetaFormScreen(
     val form = estado.formulario
     val snackbar = remember { SnackbarHostState() }
 
-    // Si el servidor guardó bien, cerramos el formulario y volvemos a la lista
     LaunchedEffect(estado.guardadoExitoso) {
         if (estado.guardadoExitoso) {
             viewModel.cierreFormularioProcesado()
             onClose()
         }
     }
-    // Errores del servidor (ej. sin conexión o validación del backend)
     LaunchedEffect(estado.mensaje) {
         if (!estado.guardadoExitoso) {
             estado.mensaje?.let {

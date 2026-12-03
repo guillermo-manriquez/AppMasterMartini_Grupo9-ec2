@@ -24,10 +24,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
-/**
- * Pruebas de EstadoDataStore con un DataStore real sobre un archivo temporal
- * (PreferenceDataStoreFactory + TemporaryFolder): se escribe y se lee de disco, sin mocks.
- */
 class EstadoDataStoreTest {
 
     @get:Rule
@@ -47,7 +43,6 @@ class EstadoDataStoreTest {
     @After
     fun tearDown() = runBlocking { job.cancelAndJoin() }
 
-    // Crea un DataStore sobre el archivo (DataStore exige una sola instancia activa por archivo)
     private fun abrir() {
         job = Job()
         dataStore = PreferenceDataStoreFactory.create(
@@ -57,7 +52,6 @@ class EstadoDataStoreTest {
         estado = EstadoDataStore(dataStore)
     }
 
-    // Simula cerrar y abrir la app: se cierra el DataStore y se crea otro sobre el mismo archivo
     private suspend fun reabrir() {
         job.cancelAndJoin()
         abrir()
@@ -152,7 +146,6 @@ class EstadoDataStoreTest {
         reabrir()
         assertEquals("CHEF", estado.obtenerRol().first())
 
-        // Volver a guardar sin rol (p. ej. al editar la cuenta) no lo borra
         estado.guardarSesion(true)
         assertEquals("CHEF", estado.obtenerRol().first())
 
@@ -163,7 +156,6 @@ class EstadoDataStoreTest {
 
     @Test
     fun `usa los mismos nombres de clave de siempre`() = runBlocking {
-        // Si alguien renombra una clave, los datos que la app ya guardó en el teléfono se perderían
         estado.guardarSesion(true, "Demo Martini", "demo@mastermartini.cl", "@demomartini", 3L)
         estado.guardarEstado(true)
         estado.guardarEscalaFuente(1.3f)

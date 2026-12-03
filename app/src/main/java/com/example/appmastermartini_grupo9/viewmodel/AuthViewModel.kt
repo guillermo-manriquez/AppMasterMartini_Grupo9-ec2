@@ -14,16 +14,12 @@ import kotlinx.coroutines.launch
 
 data class AuthUiState(
     val cargando: Boolean = false,
-    val usuarioAutenticado: UsuarioDto? = null, // se llena tras login/registro exitoso
+    val usuarioAutenticado: UsuarioDto? = null,
     val error: String? = null,
     val mensaje: String? = null,
     val cuentaEliminada: Boolean = false
 )
 
-/**
- * ViewModel de autenticación y cuenta, conectado al microservicio ms-usuarios.
- * Login (POST /login), registro (POST), edición (PUT) y eliminación (DELETE).
- */
 class AuthViewModel(
     private val repository: UsuarioRepository = UsuarioRepositoryRemoto()
 ) : ViewModel() {
@@ -46,17 +42,17 @@ class AuthViewModel(
         clave: String,
         telefono: String,
         rut: String,
-        tipoNegocio: String
+        tipoNegocio: String?
     ) {
         val request = UsuarioRequest(
             nombre = nombre.trim(),
-            handle = null, // el servidor genera un @handle único a partir del nombre
+            handle = null,
             correo = correo.trim(),
             clave = clave,
             telefono = telefono,
             rut = rut,
             tipoNegocio = tipoNegocio,
-            tamanoNegocio = "Micro",
+            tamanoNegocio = tipoNegocio?.let { "Micro" },
             intereses = tipoNegocio
         )
         viewModelScope.launch {
@@ -67,7 +63,6 @@ class AuthViewModel(
         }
     }
 
-    /** PUT: actualiza nombre, correo, teléfono y tipo de negocio. La clave no se cambia (va null). */
     fun actualizarCuenta(id: Long, nombre: String, correo: String, telefono: String, tipoNegocio: String) {
         val request = UsuarioRequest(
             nombre = nombre.trim(),
@@ -84,7 +79,6 @@ class AuthViewModel(
         }
     }
 
-    /** DELETE: borra el perfil del usuario en la base de datos. */
     fun eliminarCuenta(id: Long) {
         viewModelScope.launch {
             repository.eliminar(id)
@@ -95,7 +89,6 @@ class AuthViewModel(
         }
     }
 
-    /** La UI llama esto después de navegar al Home, para no repetir la navegación. */
     fun autenticacionProcesada() {
         _uiState.update { it.copy(usuarioAutenticado = null) }
     }

@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** Preferencias de la app, notificaciones y privacidad (pantalla "Tu cuenta" del Perfil). */
 data class ConfiguracionUiState(
     val unidadesPasteleria: String = "Métrico (g · ml · °C)",
     val idiomaApp: String = "Español (CL)",
@@ -20,7 +19,6 @@ data class ConfiguracionUiState(
     val altaCalidadSoloWifi: Boolean = true
 )
 
-/** Preferencias en memoria (no se guardan al cerrar la app; el modo oscuro y la letra van en [EstadoViewModel]). */
 class ConfiguracionViewModel : ViewModel() {
 
     private val _uiState = MutableStateFlow(ConfiguracionUiState())

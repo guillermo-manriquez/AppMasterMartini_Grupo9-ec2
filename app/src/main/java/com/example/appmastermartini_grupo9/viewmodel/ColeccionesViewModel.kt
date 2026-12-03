@@ -14,10 +14,6 @@ data class ColeccionesUiState(
     val carpetas: List<CarpetaRecetas> = emptyList()
 )
 
-/**
- * Colecciones del usuario: recetas guardadas (Descubre, Perfil, Perfil de creador)
- * y carpetas personalizadas de recetas.
- */
 class ColeccionesViewModel(
     repository: ColeccionesRepository = ColeccionesRepositoryLocal()
 ) : ViewModel() {
@@ -54,7 +50,6 @@ class ColeccionesViewModel(
                 esGrupo = esGrupo,
                 actualizadoHace = "Ahora"
             )
-            // Las recetas de una carpeta nueva quedan también como guardadas
             estado.copy(
                 carpetas = listOf(nuevaCarpeta) + estado.carpetas,
                 recetasGuardadasIds = estado.recetasGuardadasIds + recetasInicialesIds
@@ -82,7 +77,6 @@ class ColeccionesViewModel(
         _uiState.update { estado -> estado.copy(carpetas = estado.carpetas.filterNot { it.id == carpetaId }) }
     }
 
-    /** Quita una receta de guardadas y de todas las carpetas (p. ej. al eliminar una receta propia). */
     fun olvidarReceta(recetaId: Int) {
         _uiState.update { estado ->
             estado.copy(

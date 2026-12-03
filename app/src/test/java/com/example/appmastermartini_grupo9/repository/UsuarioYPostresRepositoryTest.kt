@@ -30,7 +30,6 @@ class UsuarioRepositoryTest {
     fun `login correcto devuelve el usuario`() = runTest {
         coEvery { api.login(LoginRequest("ana@pasteleria.cl", "secreta1")) } returns Response.success(TestData.usuario())
 
-        // El correo se envía sin espacios extra
         val resultado = repository.login("  ana@pasteleria.cl ", "secreta1")
 
         assertEquals("Ana Pastelera", resultado.getOrNull()?.nombre)
@@ -64,7 +63,6 @@ class UsuarioRepositoryTest {
         coVerify { api.eliminar(1) }
     }
 
-    // ---------- Roles (M08) ----------
 
     @Test
     fun `login trae el rol de la cuenta`() = runTest {
@@ -94,7 +92,6 @@ class UsuarioRepositoryTest {
         )
     }
 
-    // ---------- Recuperación de contraseña (M09) ----------
 
     @Test
     fun `solicitarRecuperacion envia el correo limpio y devuelve el mensaje del 202`() = runTest {
@@ -129,7 +126,6 @@ class UsuarioRepositoryTest {
     }
 }
 
-/** API externa TheMealDB simulada con MockK. */
 class PostresRepositoryTest {
 
     private val api: PostresApiService = mockk()

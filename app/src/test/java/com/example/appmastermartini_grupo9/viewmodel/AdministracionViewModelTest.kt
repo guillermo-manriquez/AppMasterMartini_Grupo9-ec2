@@ -14,7 +14,6 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
-/** Panel de administración: listar cuentas y cambiar roles con PUT /api/usuarios/{id}/rol (M08). */
 class AdministracionViewModelTest {
 
     @get:Rule
@@ -71,7 +70,6 @@ class AdministracionViewModelTest {
             Result.failure(Exception("Solo un administrador puede cambiar roles"))
         viewModel.cargarUsuarios()
 
-        // La app cree que es admin (p. ej. rol guardado viejo) pero el servidor dice que no
         viewModel.cambiarRol(2, Rol.ADMIN, solicitanteId = 7, rolSolicitante = Rol.ADMIN)
 
         val estado = viewModel.uiState.value
@@ -86,7 +84,6 @@ class AdministracionViewModelTest {
         assertEquals("Solo un administrador con sesión puede cambiar roles", viewModel.uiState.value.mensaje)
 
         viewModel.cambiarRol(2, Rol.CHEF, solicitanteId = null, rolSolicitante = Rol.ADMIN)
-        // INVITADO no se asigna en el servidor
         viewModel.cambiarRol(2, Rol.INVITADO, solicitanteId = adminId, rolSolicitante = Rol.ADMIN)
 
         coVerify(exactly = 0) { repository.cambiarRol(any(), any(), any()) }

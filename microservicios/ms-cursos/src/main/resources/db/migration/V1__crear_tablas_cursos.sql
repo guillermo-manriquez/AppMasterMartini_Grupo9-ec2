@@ -1,4 +1,3 @@
--- Cursos, lecciones e inscripciones (compatible con MySQL y H2 en modo MySQL)
 
 CREATE TABLE cursos (
     id                    BIGINT       NOT NULL AUTO_INCREMENT,
@@ -23,7 +22,6 @@ CREATE TABLE cursos (
     PRIMARY KEY (id)
 );
 
--- Cada lección pertenece a un curso; "numero" es su orden dentro del curso
 CREATE TABLE lecciones (
     id             BIGINT       NOT NULL AUTO_INCREMENT,
     curso_id       BIGINT       NOT NULL,
@@ -36,7 +34,6 @@ CREATE TABLE lecciones (
     CONSTRAINT uk_lecciones_curso_numero UNIQUE (curso_id, numero)
 );
 
--- Un usuario (id de ms-usuarios) se inscribe una sola vez en cada curso
 CREATE TABLE inscripciones (
     id                BIGINT   NOT NULL AUTO_INCREMENT,
     usuario_id        BIGINT   NOT NULL,
@@ -48,7 +45,6 @@ CREATE TABLE inscripciones (
     CONSTRAINT uk_inscripciones_usuario_curso UNIQUE (usuario_id, curso_id)
 );
 
--- Lecciones completadas de cada inscripción
 CREATE TABLE inscripcion_lecciones (
     inscripcion_id BIGINT NOT NULL,
     leccion_id     BIGINT NOT NULL,

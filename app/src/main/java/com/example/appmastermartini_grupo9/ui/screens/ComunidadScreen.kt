@@ -104,15 +104,6 @@ import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
 import kotlinx.coroutines.launch
 
-/**
- * =========================================================================
- * D · COMUNIDAD — FORO DE PASTELEROS CON ESTÉTICA MASTER MARTINI Y LÓGICA THREADS
- * - Hilos continuos con línea vertical de conversación.
- * - Barra de acciones oficial: Like, Comentar y Compartir.
- * - Creador rápido de hilos (Threads Composer) al tope del feed.
- * - Pestañas "Para ti", "Siguiendo" y filtros temáticos de obrador.
- * =========================================================================
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ComunidadScreen(
@@ -135,18 +126,15 @@ fun ComunidadScreen(
     var busqueda by rememberSaveable { mutableStateOf("") }
     var filtroActivo by rememberSaveable { mutableStateOf("Para ti") }
 
-    // BottomSheet para crear un nuevo hilo estilo Threads
     var mostrarComposerThreads by rememberSaveable { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
 
-    // Pestañas de hilos estilo Threads (Para ti / Siguiendo)
     val filtros = listOf("Para ti", "Siguiendo")
 
     val postsFiltrados = publicaciones.filter { post ->
         val coincideFiltro = when (filtroActivo) {
             "Siguiendo" -> {
-                // Autores seguidos de la comunidad: Don Saco Roto, Chef Matteo Rossi, o el usuario activo
                 post.autor.equals("Don Saco Roto", ignoreCase = true) ||
                 post.autor.equals("Chef Matteo Rossi", ignoreCase = true) ||
                 (nombreUsuarioActual.isNotBlank() && post.autor.equals(nombreUsuarioActual, ignoreCase = true))
@@ -180,7 +168,6 @@ fun ComunidadScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Cabecera superior unificada
             item {
                 MartiniTopHeader(
                     title = "Comunidad",
@@ -189,7 +176,6 @@ fun ComunidadScreen(
                 )
             }
 
-            // Pestañas de canales de hilo estilo Threads / Pinterest
             item {
                 PinterestCategoryTabs(
                     tabs = filtros,
@@ -206,7 +192,6 @@ fun ComunidadScreen(
                 )
             }
 
-            // Barra rápida de inicio de hilo ("Inicia un hilo..." estilo Threads)
             item {
                 ThreadsQuickComposerBar(
                     avatarUri = avatarUri,
@@ -214,7 +199,6 @@ fun ComunidadScreen(
                 )
             }
 
-            // Lista de Hilos (Feed estilo Threads)
             if (postsFiltrados.isEmpty()) {
                 item {
                     Surface(
@@ -279,9 +263,7 @@ fun ComunidadScreen(
             }
         }
 
-        // Barra flotante inferior de 4 botones
 
-        // Modal BottomSheet estilo Threads para redactar un hilo nuevo
         if (mostrarComposerThreads) {
             ModalBottomSheet(
                 onDismissRequest = { mostrarComposerThreads = false },
@@ -321,9 +303,6 @@ fun ComunidadScreen(
     }
 }
 
-/**
- * Barra rápida contextual de Threads en la parte superior: "Inicia un hilo..."
- */
 @Composable
 private fun ThreadsQuickComposerBar(
     avatarUri: Uri?,
@@ -385,12 +364,6 @@ private fun ThreadsQuickComposerBar(
     }
 }
 
-/**
- * Tarjeta de Hilo con Arquitectura de 2 Columnas (Estética Master Martini + Lógica Threads):
- * - Columna Izquierda: Avatar del autor + Línea vertical continua que conecta con las respuestas.
- * - Columna Derecha: Cabecera con handle, tiempo y badge; contenido del hilo; media/receta;
- *   y la Barra de Acciones de Threads (Like, Reply, Share, Bookmark).
- */
 @Composable
 private fun ThreadsPostCard(
     post: PublicacionComunidad,
@@ -424,16 +397,12 @@ private fun ThreadsPostCard(
                 .padding(14.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // =========================================================================
-            // COLUMNA IZQUIERDA: Avatar + Línea Continua de Hilo (Signature Threads)
-            // =========================================================================
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .width(40.dp)
                     .fillMaxHeight()
             ) {
-                // Avatar del Autor
                 AuthorAvatar(
                     post = post,
                     avatarUriUsuario = avatarUriUsuario,
@@ -441,7 +410,6 @@ private fun ThreadsPostCard(
                     onClick = onOpenAuthor
                 )
 
-                // Línea vertical que desciende hacia las respuestas
                 Box(
                     modifier = Modifier
                         .width(2.dp)
@@ -453,7 +421,6 @@ private fun ThreadsPostCard(
                         )
                 )
 
-                // Final de línea de hilo: Mini avatars de quienes respondieron (Facepile)
                 if (post.comentarios.isNotEmpty()) {
                     Box(
                         modifier = Modifier
@@ -483,14 +450,10 @@ private fun ThreadsPostCard(
                 }
             }
 
-            // =========================================================================
-            // COLUMNA DERECHA: Contenido del Hilo y Barra Oficial de Acciones Threads
-            // =========================================================================
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Fila Superior: Autor, @handle, tiempo, Categoría y Menú de tres puntos
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -527,7 +490,6 @@ private fun ThreadsPostCard(
                         )
                     }
 
-                    // Menú contextual de 3 puntos horizontales (Threads style)
                     Box {
                         IconButton(
                             onClick = { menuOpcionesAbierto = true },
@@ -577,7 +539,6 @@ private fun ThreadsPostCard(
                     }
                 }
 
-                // Título y cuerpo del hilo (Click directo para abrir el hilo)
                 Column(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier
@@ -605,7 +566,6 @@ private fun ThreadsPostCard(
                     )
                 }
 
-                // Adjunto multimedia (foto de "Así me quedó" o consulta técnica)
                 if (tieneFoto) {
                     Box(
                         modifier = Modifier
@@ -631,7 +591,6 @@ private fun ThreadsPostCard(
                     }
                 }
 
-                // Receta citada de Descubre (Quote Post Embed estilo Threads)
                 if (nombreRecetaVinculada != null && onOpenReceta != null) {
                     Surface(
                         onClick = onOpenReceta,
@@ -677,9 +636,6 @@ private fun ThreadsPostCard(
                     }
                 }
 
-                // =========================================================================
-                // BARRA OFICIAL DE ACCIONES DE THREADS (4 BOTONES ALINEADOS) + GUARDAR
-                // =========================================================================
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -689,7 +645,6 @@ private fun ThreadsPostCard(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // 1. Like (Corazón)
                         ActionIconButton(
                             icon = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                             contentDescription = "Me gusta",
@@ -698,7 +653,6 @@ private fun ThreadsPostCard(
                             onClick = onToggleLike
                         )
 
-                        // 2. Reply (Globo de diálogo)
                         ActionIconButton(
                             icon = Icons.Default.ChatBubbleOutline,
                             contentDescription = "Respuestas",
@@ -707,7 +661,6 @@ private fun ThreadsPostCard(
                             onClick = onOpenPost
                         )
 
-                        // 3. Compartir / Enviar (Avión de papel)
                         IconButton(
                             onClick = onShare,
                             modifier = Modifier.size(28.dp)
@@ -721,7 +674,6 @@ private fun ThreadsPostCard(
                         }
                     }
 
-                    // Guardar hilo (Bookmark)
                     IconButton(
                         onClick = onToggleSave,
                         modifier = Modifier.size(28.dp)
@@ -735,7 +687,6 @@ private fun ThreadsPostCard(
                     }
                 }
 
-                // Resumen social en la base del hilo (Threads Activity String)
                 Text(
                     text = "${post.comentarios.size} respuestas • $likesTotales me gusta",
                     style = MaterialTheme.typography.bodySmall.copy(
@@ -748,9 +699,6 @@ private fun ThreadsPostCard(
     }
 }
 
-/**
- * Botón interactivo de acción de Threads con contador numérico.
- */
 @Composable
 private fun ActionIconButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -786,9 +734,6 @@ private fun ActionIconButton(
     }
 }
 
-/**
- * Avatar adaptable según el autor del hilo.
- */
 @Composable
 private fun AuthorAvatar(
     post: PublicacionComunidad,
@@ -830,11 +775,6 @@ private fun AuthorAvatar(
     }
 }
 
-/**
- * =========================================================================
- * MODAL BOTTOMSHEET: COMPOSER DE HILOS ESTILO THREADS
- * =========================================================================
- */
 @Composable
 private fun ThreadsComposerSheet(
     avatarUri: Uri?,
@@ -864,7 +804,6 @@ private fun ThreadsComposerSheet(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Cabecera del Composer: Cancelar y botón Publicar
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -917,7 +856,6 @@ private fun ThreadsComposerSheet(
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
-        // Fila de Autor con avatar y campos de texto con línea vertical de hilo
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -982,7 +920,6 @@ private fun ThreadsComposerSheet(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Subir foto / Preview de foto adjunta
                 if (fotoSeleccionadaUri != null) {
                     Box(
                         modifier = Modifier
@@ -1050,13 +987,6 @@ private fun ThreadsComposerSheet(
     }
 }
 
-/**
- * =========================================================================
- * VISTA COMPLETA DEL HILO (DETALLE DE CONVERSACIÓN ESTILO THREADS)
- * - Muestra el post padre conectado mediante la línea continua vertical
- *   con todas las respuestas secundarias y el editor fijo de respuesta al fondo.
- * =========================================================================
- */
 @Composable
 fun PostDetalleScreen(
     postId: Int,
@@ -1094,7 +1024,6 @@ fun PostDetalleScreen(
             .navigationBarsPadding()
             .imePadding()
     ) {
-        // Barra Superior Limpia de Hilo (Threads Top Bar)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1173,12 +1102,8 @@ fun PostDetalleScreen(
             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // =========================================================================
-            // POST PRINCIPAL (RAÍZ DEL HILO)
-            // =========================================================================
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // Cabecera del Autor
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1222,7 +1147,6 @@ fun PostDetalleScreen(
                         }
                     }
 
-                    // Título y contenido
                     Text(
                         text = post.titulo,
                         style = MaterialTheme.typography.headlineSmall.copy(
@@ -1241,7 +1165,6 @@ fun PostDetalleScreen(
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.88f)
                     )
 
-                    // Imagen
                     if (tieneFoto) {
                         Box(
                             modifier = Modifier
@@ -1267,7 +1190,6 @@ fun PostDetalleScreen(
                         }
                     }
 
-                    // Receta vinculada
                     if (recetaVinculada != null) {
                         Surface(
                             onClick = { viewModel.navigateTo(Screen.RecetaDetalle(recetaVinculada.id)) },
@@ -1310,7 +1232,6 @@ fun PostDetalleScreen(
                         }
                     }
 
-                    // Resumen numérico estilo Threads
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 
                     Row(
@@ -1327,7 +1248,6 @@ fun PostDetalleScreen(
                         )
                     }
 
-                    // Fila de acciones (Like, Comentar, Compartir)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceAround,
@@ -1346,7 +1266,7 @@ fun PostDetalleScreen(
                             contentDescription = "Responder",
                             count = post.comentarios.size,
                             tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
-                            onClick = { /* Foco en el campo de texto inferior */ }
+                            onClick = {   }
                         )
 
                         IconButton(
@@ -1365,9 +1285,6 @@ fun PostDetalleScreen(
                 }
             }
 
-            // =========================================================================
-            // CADENA DE RESPUESTAS CONECTADAS POR LA LÍNEA DEL HILO (THREADS REPLIES)
-            // =========================================================================
             item {
                 Text(
                     text = "Respuestas en el hilo",
@@ -1402,9 +1319,6 @@ fun PostDetalleScreen(
             }
         }
 
-        // =========================================================================
-        // BARRA FIJA INFERIOR DE RESPUESTA ESTILO THREADS
-        // =========================================================================
         Surface(
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
@@ -1418,7 +1332,6 @@ fun PostDetalleScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Avatar del usuario que responde (Valentina Soto)
                 MartiniProfileAvatar(
                     avatarUri = avatarUriUsuario,
                     size = 36.dp
@@ -1474,9 +1387,6 @@ fun PostDetalleScreen(
     }
 }
 
-/**
- * Fila de respuesta dentro del hilo conectada a la línea vertical.
- */
 @Composable
 private fun ThreadsReplyRow(
     comentario: ComentarioComunidad,
@@ -1490,7 +1400,6 @@ private fun ThreadsReplyRow(
             .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Columna izquierda: Avatar y línea continua del hilo
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
@@ -1523,7 +1432,6 @@ private fun ThreadsReplyRow(
             )
         }
 
-        // Columna derecha: Mensaje de respuesta
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -1570,7 +1478,6 @@ private fun ThreadsReplyRow(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.88f)
             )
 
-            // Acciones de la respuesta (Me gusta y responderle)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -1607,9 +1514,6 @@ private fun ThreadsReplyRow(
     }
 }
 
-/**
- * Utilidad para compartir un hilo usando el Intent nativo de Android.
- */
 private fun compartirHilo(context: Context, titulo: String, autor: String, descripcion: String) {
     val sendIntent = Intent().apply {
         action = Intent.ACTION_SEND

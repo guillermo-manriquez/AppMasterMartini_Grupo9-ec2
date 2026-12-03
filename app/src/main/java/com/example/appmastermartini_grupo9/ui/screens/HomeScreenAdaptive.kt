@@ -41,16 +41,7 @@ import com.example.appmastermartini_grupo9.R
 import com.example.appmastermartini_grupo9.ui.theme.AppMasterMartini_Grupo9Theme
 import com.example.appmastermartini_grupo9.ui.utils.obtenerWindowSizeClass
 
-/**
- * =========================================================================
- * GUÍA 9: ADAPTABILIDAD DEL DISEÑO CON WINDOW SIZE CLASSES (MATERIAL 3)
- * Master Martini Chile - Insumos para Panadería, Pastelería y Chocolatería
- * =========================================================================
- */
 
-/**
- * Pantalla adaptativa que selecciona la vista adecuada según el ancho de pantalla del dispositivo.
- */
 @Composable
 fun HomeScreenAdaptive(onNavigateToCatalog: () -> Unit = {}) {
     val windowSizeClass = obtenerWindowSizeClass()
@@ -62,10 +53,6 @@ fun HomeScreenAdaptive(onNavigateToCatalog: () -> Unit = {}) {
     }
 }
 
-/**
- * 1. DISEÑO COMPACTO (Smartphones en orientación vertical)
- * Layout centrado en columna vertical con espaciado uniforme.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreenCompacta(onActionClick: () -> Unit = {}) {
@@ -89,7 +76,6 @@ fun HomeScreenCompacta(onActionClick: () -> Unit = {}) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Logo corporativo institucional Master Martini
             Image(
                 painter = painterResource(id = R.drawable.logo_nb),
                 contentDescription = "Logo Master Martini",
@@ -99,7 +85,6 @@ fun HomeScreenCompacta(onActionClick: () -> Unit = {}) {
                 contentScale = ContentScale.Fit
             )
 
-            // Título principal con estilo tipográfico de MaterialTheme
             Text(
                 text = "¡Bienvenidos a Master Martini!",
                 color = MaterialTheme.colorScheme.primary,
@@ -108,7 +93,6 @@ fun HomeScreenCompacta(onActionClick: () -> Unit = {}) {
                 textAlign = TextAlign.Center
             )
 
-            // Descripción breve de la empresa
             Text(
                 text = "Líder en insumos vegetales para panadería, pastelería y chocolatería profesional. Filial oficial de Unigrà en Chile.",
                 color = MaterialTheme.colorScheme.onSurface,
@@ -116,7 +100,6 @@ fun HomeScreenCompacta(onActionClick: () -> Unit = {}) {
                 textAlign = TextAlign.Center
             )
 
-            // Tarjeta informativa compacta
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
                 modifier = Modifier.fillMaxWidth()
@@ -136,7 +119,6 @@ fun HomeScreenCompacta(onActionClick: () -> Unit = {}) {
                 }
             }
 
-            // Botón de acción con estilo corporativo
             Button(
                 onClick = onActionClick,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
@@ -148,10 +130,6 @@ fun HomeScreenCompacta(onActionClick: () -> Unit = {}) {
     }
 }
 
-/**
- * 2. DISEÑO MEDIANO (Tablets pequeñas, plegables o smartphones en apaisado)
- * Layout balanceado que aprovecha el espacio horizontal intermedio.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreenMediana(onActionClick: () -> Unit = {}) {
@@ -235,10 +213,6 @@ fun HomeScreenMediana(onActionClick: () -> Unit = {}) {
     }
 }
 
-/**
- * 3. DISEÑO EXPANDIDO (Tablets grandes, monitores o pantallas de escritorio)
- * Layout en dos columnas completas con panel institucional a la izquierda y catálogo/contacto a la derecha.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreenExpandida(onActionClick: () -> Unit = {}) {
@@ -260,7 +234,6 @@ fun HomeScreenExpandida(onActionClick: () -> Unit = {}) {
                 .padding(32.dp),
             horizontalArrangement = Arrangement.spacedBy(32.dp)
         ) {
-            // Columna Izquierda: Identidad y Marca
             Card(
                 modifier = Modifier
                     .weight(1f)
@@ -299,7 +272,6 @@ fun HomeScreenExpandida(onActionClick: () -> Unit = {}) {
                 }
             }
 
-            // Columna Derecha: Contenido y Acciones ampliadas
             Card(
                 modifier = Modifier
                     .weight(1.4f)
@@ -354,9 +326,6 @@ fun HomeScreenExpandida(onActionClick: () -> Unit = {}) {
     }
 }
 
-// =========================================================================
-// PREVIEWS REQUERIDAS POR GUÍA 9
-// =========================================================================
 
 @Preview(name = "Compact", widthDp = 360, heightDp = 800, showBackground = true)
 @Composable

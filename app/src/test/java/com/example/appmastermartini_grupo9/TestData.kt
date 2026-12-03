@@ -12,7 +12,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Response
 
-/** Datos falsos reutilizados por varias pruebas. */
 object TestData {
 
     fun receta(id: Long = 1, titulo: String = "Bombones Ariba", categoria: String = "Chocolatería") = RecetaDto(
@@ -46,7 +45,6 @@ object TestData {
         strArea = "British"
     )
 
-    /** Curso de ms-cursos con 2 lecciones (ids 101 y 102), llegan desordenadas a propósito. */
     fun cursoDto(id: Long = 1, precio: Int = 0) = CursoDto(
         id = id,
         moduloNumero = id.toInt(),
@@ -100,7 +98,6 @@ object TestData {
             quizPorcentaje = quizPorcentaje
         )
 
-    /** Simula la respuesta de error JSON que devuelven los microservicios. */
     fun <T> errorHttp(codigo: Int, json: String): Response<T> =
         Response.error(codigo, json.toResponseBody("application/json".toMediaType()))
 }

@@ -1,6 +1,3 @@
--- Los 7 cursos y 38 lecciones que la app tenía en memoria (crearCursosIniciales en MainViewModel).
--- Se insertan con id explícito para que coincidan con los ids que ya usa la app.
--- precio en pesos chilenos (0 = gratis); colores en hexadecimal #RRGGBB; imagen = nombre del drawable en la app.
 
 INSERT INTO cursos (id, modulo_numero, titulo, especialidades, nivel, chef, duracion, insumo_clave, resumen, descripcion_detallada, imagen, precio, precio_original, rating, reviews_count, siglas_badge, color_badge, color_fondo_card, descuento_badge)
 VALUES (1, 1, 'Bombonería de Autor & Templado Preciso con Ariba', 'CHOCOLATERIA', 'Intermedio', 'Chef Matteo Rossi', '3h 20m', 'Ariba Cioccolato Puro',

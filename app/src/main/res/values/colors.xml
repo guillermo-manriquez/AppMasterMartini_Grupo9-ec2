@@ -1,22 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Primary brand color -->
     <color name="primary">#FF004D42</color>
-    <!-- Secondary brand color -->
     <color name="secondary">#FFFDF69E</color>
-    <!-- Background and surface colors -->
     <color name="background">#FFFFFFFF</color>
     <color name="surface">#FFF2F3F5</color>
-    <!-- Error color -->
     <color name="error">#FFE0284F</color>
-    <!-- On‑color (text/icon) values -->
     <color name="onPrimary">#FFFFFFFF</color>
     <color name="onSecondary">#FF000000</color>
     <color name="onBackground">#FF000000</color>
     <color name="onSurface">#FF212326</color>
     <color name="onError">#FFFFFFFF</color>
 
-    <!-- Additional brand palette (from user CSS variables) -->
     <color name="gray_100">#FF838383</color>
     <color name="navy_100">#FF020381</color>
     <color name="plum_100">#FFC594C5</color>
@@ -92,7 +86,6 @@
     <color name="mediumseagreen_200">#FF65BD7D</color>
     <color name="mediumseagreen_300">#FF00D084</color>
     <color name="mediumaquamarine_100">#FF7BDCB5</color>
-    <!-- Brand specific shortcuts -->
     <color name="brand_primary">#FF004D42</color>
     <color name="brand_secondary">#FFB69F58</color>
     <color name="brand_accent">#FFFDF69E</color>

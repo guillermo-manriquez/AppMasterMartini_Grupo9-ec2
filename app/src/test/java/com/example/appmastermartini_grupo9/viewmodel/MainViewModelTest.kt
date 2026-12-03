@@ -15,10 +15,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/**
- * Pruebas de MainViewModel: navegación, sesión/cuenta local y catálogo.
- * Recetas, colecciones, comunidad y preferencias tienen sus propios archivos de prueba.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModelTest {
 
@@ -31,7 +27,6 @@ class MainViewModelTest {
     fun `al iniciar hay catalogo y no hay sesion`() {
         assertEquals(5, viewModel.catalogoProductos.size)
         assertFalse(viewModel.sesionActiva.value)
-        // Aún no se sabe quién es el usuario: no se recalculan recetas ni publicaciones propias
         assertNull(viewModel.propietarioContenido.value)
     }
 
@@ -109,12 +104,10 @@ class MainViewModelTest {
         viewModel.iniciarSesionConDatos("Ana", "ana@pasteleria.cl", rol = Rol.INVITADO)
         assertEquals(Rol.CLIENTE, viewModel.rol.value)
 
-        // Editar la cuenta como invitado inicia una sesión local de CLIENTE
         viewModel.entrarComoInvitado()
         viewModel.actualizarDatosCuenta("Luis", "", "", "")
         assertEquals(Rol.CLIENTE, viewModel.rol.value)
 
-        // Editar la cuenta no cambia un rol ya asignado
         viewModel.iniciarSesionConDatos("Ana", "ana@pasteleria.cl", rol = Rol.CHEF)
         viewModel.actualizarDatosCuenta("Ana P", "", "", "")
         assertEquals(Rol.CHEF, viewModel.rol.value)
@@ -132,7 +125,6 @@ class MainViewModelTest {
         viewModel.limpiarModoCreacionInicial()
         assertNull(viewModel.modoCreacionInicial.value)
 
-        // Ir a "+" desde la navegación vuelve al selector
         viewModel.abrirCrearConModo("receta")
         viewModel.navigateTo(Screen.CrearReceta)
         assertNull(viewModel.modoCreacionInicial.value)
@@ -144,7 +136,6 @@ class MainViewModelTest {
     @Test
     fun `navegacion emite eventos para la Activity`() = runTest {
         val eventos = mutableListOf<NavigationEvent>()
-        // Unconfined: el colector empieza a escuchar de inmediato, antes de emitir
         val job = launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.navigationEvents.collect { eventos.add(it) }
         }

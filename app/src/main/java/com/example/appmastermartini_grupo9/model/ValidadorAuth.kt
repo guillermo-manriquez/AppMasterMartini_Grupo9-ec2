@@ -2,11 +2,6 @@ package com.example.appmastermartini_grupo9.model
 
 import com.example.appmastermartini_grupo9.ui.utils.ValidacionesChile
 
-/**
- * Reglas de validación del login y del registro, fuera de la pantalla para poder probarlas.
- * Igual que [ValidadorReceta]: devuelve un mapa campo -> mensaje; si está vacío, el formulario es válido.
- * Las claves del mapa son las constantes de este objeto.
- */
 object ValidadorAuth {
 
     const val NOMBRE = "nombre"
@@ -71,11 +66,9 @@ object ValidadorAuth {
         return errores
     }
 
-    /** Paso 1 de la recuperación de contraseña: solo el correo. */
     fun validarCorreoRecuperacion(correo: String): Map<String, String> =
         errorCorreo(correo)?.let { mapOf(CORREO to it) } ?: emptyMap()
 
-    /** Paso 2: código de 6 dígitos y nueva clave (mismas reglas que el registro). */
     fun validarRestablecer(codigo: String, clave: String, confirmacion: String): Map<String, String> {
         val errores = mutableMapOf<String, String>()
         val codigoLimpio = codigo.trim()

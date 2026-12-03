@@ -58,15 +58,6 @@ import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenContainer
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenDark
 
-/**
- * =========================================================================
- * ENCABEZADO ESTILO PINTEREST CON IDENTIDAD MASTER MARTINI
- * - Sin texto superior ("MASTER MARTINI"): solo el título limpio a la izquierda
- *   ("Descubre", "Productos", "Aprende", "Comunidad", "Mi espacio").
- * - Derecha: botón "+" (Crear receta) + botón de Perfil (en la posición del
- *   globo de chat de Pinterest).
- * =========================================================================
- */
 @Composable
 fun MartiniTopHeader(
     title: String,
@@ -119,7 +110,6 @@ fun MartiniTopHeader(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Ícono "+" limpio arriba a la derecha (estilo Pinterest)
             if (onCreateClick != null) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -140,7 +130,6 @@ fun MartiniTopHeader(
                 }
             }
 
-            // Avatar de Perfil unificado con el mismo monito/foto de la sección de Usuario
             if (onAvatarClick != null) {
                 MartiniProfileAvatar(
                     avatarUri = avatarUri,
@@ -155,11 +144,6 @@ fun MartiniTopHeader(
     }
 }
 
-/**
- * Avatar circular unificado en toda la app:
- * Muestra la foto seleccionada por el usuario (AsyncImage) o un elegante monograma/icono
- * con la identidad visual Master Martini cuando no hay foto cargada.
- */
 @Composable
 fun MartiniProfileAvatar(
     avatarUri: Uri?,
@@ -204,13 +188,6 @@ fun MartiniProfileAvatar(
     }
 }
 
-/**
- * =========================================================================
- * BARRA HORIZONTAL ESTILO PINTEREST ("Todos" CON SUBRAYADO INFERIOR)
- * Incluye ícono discreto de búsqueda contextual + pestañas de texto limpias
- * con línea inferior activa en vez de píldoras pesadas.
- * =========================================================================
- */
 @Composable
 fun PinterestCategoryTabs(
     tabs: List<String>,

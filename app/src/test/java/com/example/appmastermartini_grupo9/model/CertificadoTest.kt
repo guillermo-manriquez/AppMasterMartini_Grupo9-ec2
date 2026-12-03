@@ -3,7 +3,6 @@ package com.example.appmastermartini_grupo9.model
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Formatos del certificado (M14): fecha legible, horas y nombre del PDF. */
 class CertificadoTest {
 
     private fun certificado(horas: Int = 3, fecha: String = "2026-12-02T19:00:00", codigo: String = "MM-ABCD-EFGH") =

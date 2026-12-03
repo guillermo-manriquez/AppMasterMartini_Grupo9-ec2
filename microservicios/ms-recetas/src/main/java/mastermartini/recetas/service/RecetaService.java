@@ -1,0 +1,76 @@
+package mastermartini.recetas.service;
+
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import mastermartini.recetas.dto.RecetaRequest;
+import mastermartini.recetas.dto.RecetaResponse;
+import mastermartini.recetas.exception.RecursoNoEncontradoException;
+import mastermartini.recetas.model.Receta;
+import mastermartini.recetas.repository.RecetaRepository;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class RecetaService {
+
+    private final RecetaRepository repo;
+
+    public List<RecetaResponse> listar(String categoria) {
+        List<Receta> recetas = (categoria == null || categoria.isBlank())
+                ? repo.findAllByOrderByFechaCreacionDescIdDesc()
+                : repo.findByCategoriaIgnoreCaseOrderByFechaCreacionDescIdDesc(categoria.trim());
+        return recetas.stream().map(RecetaResponse::desde).toList();
+    }
+
+    public RecetaResponse obtener(Long id) {
+        return RecetaResponse.desde(buscar(id));
+    }
+
+    public RecetaResponse crear(RecetaRequest req) {
+        Receta receta = new Receta();
+        copiarDatos(req, receta);
+        LocalDateTime ahora = ahora();
+        receta.setFechaCreacion(ahora);
+        receta.setFechaActualizacion(ahora);
+        return RecetaResponse.desde(repo.save(receta));
+    }
+
+    public RecetaResponse actualizar(Long id, RecetaRequest req) {
+        Receta receta = buscar(id);
+        copiarDatos(req, receta);
+        receta.setFechaActualizacion(ahora());
+        return RecetaResponse.desde(repo.save(receta));
+    }
+
+    public void eliminar(Long id) {
+        Receta receta = buscar(id);
+        repo.delete(receta);
+    }
+
+    private Receta buscar(Long id) {
+        return repo.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Receta con id " + id + " no encontrada"));
+    }
+
+    private void copiarDatos(RecetaRequest req, Receta receta) {
+        receta.setTitulo(req.getTitulo().trim());
+        receta.setDescripcion(req.getDescripcion());
+        receta.setCategoria(req.getCategoria().trim());
+        receta.setPorciones(req.getPorciones());
+        receta.setTiempoMinutos(req.getTiempoMinutos());
+        receta.setDificultad(req.getDificultad());
+        receta.setIngredientes(req.getIngredientes());
+        receta.setPasos(req.getPasos());
+        receta.setProductoMartini(req.getProductoMartini());
+        receta.setAutorNombre(req.getAutorNombre());
+        receta.setAutorId(req.getAutorId());
+    }
+
+    private LocalDateTime ahora() {
+        return LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
+    }
+}

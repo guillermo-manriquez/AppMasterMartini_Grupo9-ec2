@@ -1,5 +1,3 @@
--- M09: códigos de recuperación de contraseña (6 dígitos, válidos 15 minutos, de un solo uso).
--- No hay servidor de correo: el código se imprime en el log de ms-usuarios.
 CREATE TABLE codigo_recuperacion (
     id         BIGINT     NOT NULL AUTO_INCREMENT,
     usuario_id BIGINT     NOT NULL,

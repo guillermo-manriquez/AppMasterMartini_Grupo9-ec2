@@ -24,10 +24,6 @@ data class RecetasDescubreUiState(
 
 private fun borradorVacio() = BorradorReceta(imagenRes = R.drawable.receta_cioccolato)
 
-/**
- * Recetas de "Descubre" (oficiales Master Martini + subidas por usuarios) y el borrador
- * de la pantalla "+ Crear receta". Las recetas guardadas y carpetas viven en [ColeccionesViewModel].
- */
 class RecetasDescubreViewModel(
     repository: RecetasDescubreRepository = RecetasDescubreRepositoryLocal(),
     productRepository: ProductRepository = ProductRepositoryLocal()
@@ -46,7 +42,6 @@ class RecetasDescubreViewModel(
     fun recetasAsociadasAProducto(productId: String): List<RecetaOficial> =
         _uiState.value.recetas.filter { it.productosAsociadosIds.contains(productId) }
 
-    /** Marca como propias las recetas cuyo autor es el usuario activo ("" = nadie). */
     fun sincronizarConUsuario(nombreActual: String) {
         _uiState.update { estado ->
             estado.copy(recetas = estado.recetas.map { receta ->
@@ -56,9 +51,6 @@ class RecetasDescubreViewModel(
         }
     }
 
-    // ---------------------------------------------------------------------
-    // Borrador de "+ Crear receta"
-    // ---------------------------------------------------------------------
     fun actualizarBorrador(transform: (BorradorReceta) -> BorradorReceta) {
         _uiState.update { it.copy(borrador = transform(it.borrador)) }
     }
@@ -79,11 +71,6 @@ class RecetasDescubreViewModel(
         actualizarBorrador { it.copy(videoUri = null, videoRes = 0) }
     }
 
-    /**
-     * Publica la receta del borrador en "Descubre" (y en "Subidas" del Perfil) a nombre de [autor].
-     * Sale como oficial (sello verificado) solo si se pidió y el [rol] lo permite.
-     * Devuelve el ID de la nueva receta, o null si el rol no puede publicar.
-     */
     fun publicarRecetaDesdeBorrador(autor: String, rol: Rol): Int? {
         if (!rol.puedePublicar) return null
         val draft = _uiState.value.borrador
@@ -135,20 +122,12 @@ class RecetasDescubreViewModel(
         return nuevoId
     }
 
-    /**
-     * Elimina una receta subida por el usuario (las ajenas no se tocan).
-     * Quitarla de guardadas y carpetas es de [ColeccionesViewModel.olvidarReceta].
-     */
     fun eliminarMiReceta(recetaId: Int) {
         _uiState.update { estado ->
             estado.copy(recetas = estado.recetas.filterNot { it.id == recetaId && it.esPropiaUsuario })
         }
     }
 
-    /**
-     * Elimina una receta si el rol lo permite (propia, o ajena no oficial si modera; ver [Rol.puedeEliminarReceta]).
-     * Quitarla de guardadas y carpetas es de [ColeccionesViewModel.olvidarReceta].
-     */
     fun eliminarReceta(recetaId: Int, rol: Rol): Boolean {
         val receta = obtenerRecetaPorId(recetaId) ?: return false
         if (!rol.puedeEliminarReceta(receta.esPropiaUsuario, receta.esOficialMartini)) return false

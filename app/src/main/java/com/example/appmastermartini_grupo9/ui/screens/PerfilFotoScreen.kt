@@ -55,6 +55,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -153,9 +154,6 @@ import com.example.appmastermartini_grupo9.viewmodel.PerfilViewModel
 import java.io.File
 import kotlin.math.roundToInt
 
-/**
- * Crea un archivo temporal seguro en cacheDir mediante FileProvider para captura con Cámara.
- */
 fun crearUriTemporal(context: Context): Uri {
     val tempFile = File.createTempFile("perfil_temp_", ".jpg", context.cacheDir).apply {
         createNewFile()
@@ -197,19 +195,6 @@ private data class CarpetaVistaUi(
     val slides: List<MediaSlide>
 )
 
-/**
- * =========================================================================
- * SECCIÓN DE USUARIO MASTER MARTINI (IDENTIDAD PROPIA CON NESTED CAROUSEL)
- * - Cabecera unificada: Avatar MartiniProfileAvatar + Nombre / "Ver perfil"
- *   a la izquierda; botón "+" (idéntico al de las demás pantallas) +
- *   engranaje de Configuración (⚙️) a la derecha.
- * - 3 Pestañas claras: "Todos" · "Guardadas" · "Subidas".
- * - En "Guardadas": cuadrícula de carpetas con Nested Carousel / Swipeable
- *   Preview donde la primera carpeta fija es "Todas" (con todas las recetas
- *   guardadas), acompañada de las carpetas creadas por el usuario.
- * - Buscador con "Busca por nombre..." + botón CreateNewFolder en Guardadas.
- * =========================================================================
- */
 @Composable
 fun PerfilFotoScreen(
     viewModel: PerfilViewModel = viewModel(),
@@ -228,22 +213,25 @@ fun PerfilFotoScreen(
     val sesionActiva by mainViewModel.sesionActiva.collectAsState()
     val nombreUsuario by mainViewModel.nombreUsuario.collectAsState()
     val correoUsuario by mainViewModel.correoUsuario.collectAsState()
-    val rol by mainViewModel.rol.collectAsState()
 
     val todasLasRecetas = recetasViewModel.uiState.collectAsState().value.recetas
     val estadoColecciones by coleccionesViewModel.uiState.collectAsState()
     val recetasGuardadasIds = estadoColecciones.recetasGuardadasIds
     val carpetasUsuario = estadoColecciones.carpetas
     val publicaciones = comunidadViewModel.uiState.collectAsState().value.publicaciones
-    // Eliminar una receta propia también la saca de guardadas y de las carpetas
     val eliminarMiReceta: (Int) -> Unit = { recetaId ->
         recetasViewModel.eliminarMiReceta(recetaId)
         coleccionesViewModel.olvidarReceta(recetaId)
     }
     val estadoCursos by cursosViewModel.uiState.collectAsState()
-    // Al abrir el perfil se refrescan los certificados (pudo terminar un curso en otro dispositivo)
-    LaunchedEffect(sesionActiva, estadoCursos.usuarioId) {
-        if (sesionActiva && estadoCursos.usuarioId != null) cursosViewModel.cargarCertificados()
+    var mostrarCertificados by rememberSaveable { mutableStateOf(false) }
+    val scrollPerfil = rememberScrollState()
+    LaunchedEffect(mostrarCertificados, sesionActiva, estadoCursos.usuarioId) {
+        if (!sesionActiva) {
+            mostrarCertificados = false
+        } else if (mostrarCertificados && estadoCursos.usuarioId != null) {
+            cursosViewModel.cargarCertificados()
+        }
     }
 
     val context = LocalContext.current
@@ -282,7 +270,6 @@ fun PerfilFotoScreen(
         }
     }
 
-    // 0 = Todos, 1 = Guardadas (carpetas con carpeta "Todas"), 2 = Subidas, 3 = Comunidad
     var pestanaActiva by rememberSaveable { mutableIntStateOf(0) }
     var filtroCategoriaTodos by rememberSaveable { mutableStateOf("Todas") }
     var filtroCarpetasGuardadas by rememberSaveable { mutableStateOf("Todas") }
@@ -290,19 +277,18 @@ fun PerfilFotoScreen(
 
     var busqueda by rememberSaveable { mutableStateOf("") }
 
-    // Sub-vistas contextuales: abre por defecto el perfil con recetas (false) y el engranaje abre configuración (true)
     var mostrarConfiguracion by rememberSaveable { mutableStateOf(false) }
     var carpetaAbiertaId by rememberSaveable { mutableIntStateOf(-1) }
     var mostrarDialogoNuevaCarpeta by remember { mutableStateOf(false) }
     var mostrarDialogoEditarCarpeta by remember { mutableStateOf(false) }
     var mostrarDialogoEditarFotoPerfil by remember { mutableStateOf(false) }
 
-    // Intercepta el botón/gesto de atrás nativo de Android
     BackHandler {
-        if (carpetaAbiertaId != -1) {
+        if (mostrarCertificados) {
+            mostrarCertificados = false
+        } else if (carpetaAbiertaId != -1) {
             carpetaAbiertaId = -1
         } else if (mostrarConfiguracion) {
-            // Si está en Configuración ("Tu cuenta"), volver al perfil
             mostrarConfiguracion = false
         } else {
             mainViewModel.navigateBack()
@@ -365,9 +351,6 @@ fun PerfilFotoScreen(
         )
     }
 
-    // =========================================================================
-    // DIÁLOGO: CREAR NUEVA COLECCIÓN CON NOMBRE ELEGIDO POR EL USUARIO
-    // =========================================================================
     if (mostrarDialogoNuevaCarpeta) {
         var nombreNueva by remember { mutableStateOf("") }
         var esPrivadaNueva by remember { mutableStateOf(false) }
@@ -510,9 +493,6 @@ fun PerfilFotoScreen(
         )
     }
 
-    // =========================================================================
-    // DIÁLOGO: CAMBIAR FOTO DE PERFIL (CÁMARA FILEPROVIDER / GALERÍA)
-    // =========================================================================
     if (mostrarDialogoEditarFotoPerfil) {
         AlertDialog(
             onDismissRequest = { mostrarDialogoEditarFotoPerfil = false },
@@ -603,9 +583,6 @@ fun PerfilFotoScreen(
         )
     }
 
-    // =========================================================================
-    // SUB-VISTA 1: PANTALLA DE CONFIGURACIÓN DE USUARIO ("TU CUENTA" - PINTEREST)
-    // =========================================================================
     if (mostrarConfiguracion) {
         ConfiguracionUsuarioScreen(
             mainViewModel = mainViewModel,
@@ -627,9 +604,6 @@ fun PerfilFotoScreen(
         return
     }
 
-    // =========================================================================
-    // SUB-VISTA 2: DETALLE INTERIOR DE UNA CARPETA ABIERTA ("Todas" O PERSONALIZADA)
-    // =========================================================================
     if (carpetaAbiertaId != -1) {
         if (carpetaAbiertaId == CARPETA_TODAS_GUARDADAS_ID) {
             Box(
@@ -902,9 +876,33 @@ fun PerfilFotoScreen(
         }
     }
 
-    // =========================================================================
-    // VISTA PRINCIPAL DE PERFIL DE USUARIO
-    // =========================================================================
+    if (mostrarCertificados && sesionActiva) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            IconButton(onClick = { mostrarCertificados = false }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver al perfil")
+            }
+            SeccionMisCertificados(
+                certificados = estadoCursos.certificados,
+                cargando = estadoCursos.cargandoCertificados || estadoCursos.usuarioId == null,
+                error = estadoCursos.errorCertificados,
+                onReintentar = { cursosViewModel.cargarCertificados() },
+                onIrACursos = {
+                    mostrarCertificados = false
+                    mainViewModel.navigateTo(Screen.Cursos)
+                }
+            )
+        }
+        return
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -914,79 +912,18 @@ fun PerfilFotoScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollPerfil)
         ) {
-            // 1. HERO PORTRAIT HEADER (ESTILO MOCKUP OLIVIA BEITS)
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(320.dp)
+                    .background(Brush.verticalGradient(listOf(Color(0xFF0F3529), MartiniGreen)))
             ) {
-                // Imagen de portada / fondo del hero
-                if (imagenUri != null) {
-                    AsyncImage(
-                        model = imagenUri,
-                        contentDescription = "Foto de perfil",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    // Portada limpia neutral cuando no hay foto personalizada
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color(0xFF0F3529),
-                                        Color(0xFF1B4D3E),
-                                        Color(0xFF265848)
-                                    )
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = Color.White.copy(alpha = 0.15f),
-                            modifier = Modifier.size(96.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = if (sesionActiva && nombreUsuario.isNotBlank()) nombreUsuario.take(1).uppercase() else "M",
-                                    color = Color.White,
-                                    fontSize = 42.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Degradado inferior y viñeta translúcida
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colorStops = arrayOf(
-                                    0.0f to Color.Black.copy(alpha = 0.40f),
-                                    0.18f to Color.Transparent,
-                                    0.45f to Color.Black.copy(alpha = 0.28f),
-                                    0.72f to Color(0xFF101413).copy(alpha = 0.88f),
-                                    1.0f to MaterialTheme.colorScheme.background
-                                )
-                            )
-                        )
-                )
-
-                // Barra superior flotante translúcida: ← y ⚙️
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
-                        .align(Alignment.TopCenter),
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -1023,19 +960,41 @@ fun PerfilFotoScreen(
                     }
                 }
 
-                // Información central sobre el degradado
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 14.dp)
+                        .padding(horizontal = 20.dp, vertical = 16.dp)
                 ) {
-                    // Nombre en tipografía blanca y destacada
+                    val nombrePerfil = if (sesionActiva) nombreUsuario.trim().ifBlank { "Mi perfil" } else "Invitado"
+                    Surface(
+                        shape = CircleShape,
+                        color = Color.White.copy(alpha = 0.18f),
+                        modifier = Modifier.size(96.dp)
+                    ) {
+                        if (imagenUri != null) {
+                            AsyncImage(
+                                model = imagenUri,
+                                contentDescription = "Foto de perfil",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = nombrePerfil.take(1).uppercase(),
+                                    color = Color.White,
+                                    fontSize = 40.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
                     Text(
-                        text = if (sesionActiva) nombreUsuario else "Invitado",
+                        text = nombrePerfil,
+                        modifier = Modifier.padding(top = 10.dp),
+                        textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 28.sp,
@@ -1043,9 +1002,7 @@ fun PerfilFotoScreen(
                         ),
                         color = Color.White
                     )
-                    InsigniaRol(rol = rol)
 
-                    // Fila de botones de acción
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1089,42 +1046,42 @@ fun PerfilFotoScreen(
                                     color = Color.Black
                                 )
                             }
-
-                            Surface(
-                                onClick = { mostrarDialogoEditarFotoPerfil = true },
-                                shape = CircleShape,
-                                color = Color.White.copy(alpha = 0.22f),
-                                modifier = Modifier.size(44.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Default.CameraAlt,
-                                        contentDescription = "Cambiar foto",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
                         }
                     }
                 }
             }
 
-            // 2. MIS CERTIFICADOS (M14): solo con sesión, porque los cursos requieren cuenta
             if (sesionActiva) {
-                SeccionMisCertificados(
-                    certificados = estadoCursos.certificados,
-                    cargando = estadoCursos.cargandoCertificados,
-                    error = estadoCursos.errorCertificados,
-                    onReintentar = { cursosViewModel.cargarCertificados() },
-                    onIrACursos = { mainViewModel.navigateTo(Screen.Cursos) },
+                Surface(
+                    onClick = { mostrarCertificados = true },
                     modifier = Modifier
+                        .fillMaxWidth()
                         .padding(horizontal = 14.dp)
                         .padding(top = 16.dp)
-                )
+                        .heightIn(min = 72.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.WorkspacePremium,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Text(
+                            text = "Mis certificados",
+                            style = MaterialTheme.typography.titleMedium,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
             }
 
-            // 3. SECCIÃ“N DE RECETAS EN FORMATO PINES DE PINTEREST
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1212,13 +1169,6 @@ fun PerfilFotoScreen(
     }
 }
 
-/**
- * =========================================================================
- * TARJETA DE COLECCIÓN CON NESTED CAROUSEL / SWIPEABLE PREVIEW
- * Permite deslizar horizontalmente las fotos de las recetas dentro de cada
- * colección sin abrirla, mostrando indicadores animados y contador sutil.
- * =========================================================================
- */
 @Composable
 private fun CollectionSwipeableCard(
     nombre: String,
@@ -1292,7 +1242,6 @@ private fun CollectionSwipeableCard(
                     }
                 }
 
-                // Sombra inferior sutil para que los puntitos del carrusel se lean con nitidez
                 if (slides.size > 1) {
                     Box(
                         modifier = Modifier
@@ -1309,7 +1258,6 @@ private fun CollectionSwipeableCard(
                             )
                     )
 
-                    // Puntitos indicadores del Nested Carousel
                     Row(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
@@ -1331,7 +1279,6 @@ private fun CollectionSwipeableCard(
                         }
                     }
 
-                    // Contador sutil arriba a la derecha (ej: 1/3)
                     Surface(
                         shape = RoundedCornerShape(50),
                         color = Color.Black.copy(alpha = 0.52f),
@@ -1552,36 +1499,6 @@ private fun EmptyPinterestBoardState(
     }
 }
 
-/**
- * =========================================================================
- * PANTALLA DE CONFIGURACIÓN Y PERFIL (PERTINENTE A MASTER MARTINI CHILE)
- * Organizada en 6 bloques claros adaptados al contexto de pastelería,
- * recetas, cursos Academy y foro de comunidad:
- * 1. Perfil y Cuenta (Foto Cámara/Galería, Datos personales, Seguridad, Plan Academy)
- * 2. Preferencias de la Aplicación (Tema DataStore, Unidades g/ml/°C, Idioma, Háptica)
- * 3. Notificaciones y Avisos (Push, Foro Comunidad, Recetas/Cursos, Boletín)
- * 4. Privacidad y Datos (Permisos con enlace a Ajustes Android, Visibilidad, Datos)
- * 5. Almacenamiento y Rendimiento (Limpieza real de caché y fotos temporales, HD Wi-Fi)
- * 6. Soporte y Ayuda (FAQ técnicas, Contacto Master Martini Chile, Legal y Versión)
- * =========================================================================
- */
-/**
- * =========================================================================
- * SUB-VISTA: PANTALLA DE CONFIGURACIÓN "TU CUENTA" (ESTILO PINTEREST)
- * Replicando exactamente la estructura de la captura enviada por el usuario:
- * - Cabecera: <        Tu cuenta
- * - Tarjeta superior: Avatar circular, Nombre ("Valentina Soto"), @handle
- *   y botón "Ver perfil" (despliega la vista pública de Valentina, idéntica
- *   al formato de Don Saco Roto).
- * - Secciones de lista tipo Pinterest con chevron >:
- *   * Configuración: Gestión de la cuenta, Visibilidad del perfil,
- *     Notificaciones, Privacidad y datos, Almacenamiento y rendimiento.
- *   * Inicio de sesión y seguridad: Seguridad, Apariencia (Modo Claro/Oscuro
- *     con Switch directo y persistencia DataStore), Unidades e idioma.
- *   * Soporte y ayuda: Centro de ayuda (FAQ), Contacto con soporte técnico,
- *     Información legal y versión, Cerrar sesión, Eliminar cuenta.
- * =========================================================================
- */
 @Composable
 private fun ConfiguracionUsuarioScreen(
     mainViewModel: MainViewModel,
@@ -1607,10 +1524,7 @@ private fun ConfiguracionUsuarioScreen(
     val especialidadUsuario by mainViewModel.especialidadUsuario.collectAsState()
     val rol by mainViewModel.rol.collectAsState()
 
-    // Cuenta en el microservicio ms-usuarios (PUT / DELETE)
-    // Usamos la instancia de la Activity: así la petición no se cancela al cambiar de pantalla
     val authViewModel: AuthViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
-    // Misma instancia de CursosViewModel que crea MainActivity (al eliminar la cuenta se cancela la membresía Pro)
     val cursosViewModel: CursosViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
     val authState by authViewModel.uiState.collectAsState()
     val usuarioIdRemoto by mainViewModel.usuarioIdRemoto.collectAsState()
@@ -1642,7 +1556,6 @@ private fun ConfiguracionUsuarioScreen(
 
     var tamanoCacheBytes by remember { mutableStateOf(calcularBytesDirectorio(context.cacheDir)) }
 
-    // Diálogos modales Pinterest
     var mostrarDialogoGestionCuenta by remember { mutableStateOf(false) }
     var mostrarDialogoVisibilidad by remember { mutableStateOf(false) }
     var mostrarDialogoNotificaciones by remember { mutableStateOf(false) }
@@ -1656,7 +1569,6 @@ private fun ConfiguracionUsuarioScreen(
     var mostrarDialogoPassword by remember { mutableStateOf(false) }
     var mostrarPanelRoles by remember { mutableStateOf(false) }
 
-    // Diálogo: Gestión de la cuenta (Datos personales y suscripción)
     if (mostrarDialogoGestionCuenta) {
         AlertDialog(
             onDismissRequest = { mostrarDialogoGestionCuenta = false },
@@ -1718,7 +1630,6 @@ private fun ConfiguracionUsuarioScreen(
                             telefono = editTelefono,
                             especialidad = editEspecialidad
                         )
-                        // PUT /api/usuarios/{id}: también se actualiza en la base de datos del servidor
                         usuarioIdRemoto?.let { id ->
                             authViewModel.actualizarCuenta(id, editNombre, editCorreo, editTelefono, editEspecialidad)
                         } ?: Toast.makeText(context, "Datos de cuenta actualizados", Toast.LENGTH_SHORT).show()
@@ -1738,7 +1649,6 @@ private fun ConfiguracionUsuarioScreen(
         )
     }
 
-    // Diálogo: Visibilidad del perfil
     if (mostrarDialogoVisibilidad) {
         AlertDialog(
             onDismissRequest = { mostrarDialogoVisibilidad = false },
@@ -1774,7 +1684,6 @@ private fun ConfiguracionUsuarioScreen(
         )
     }
 
-    // Diálogo: Notificaciones
     if (mostrarDialogoNotificaciones) {
         AlertDialog(
             onDismissRequest = { mostrarDialogoNotificaciones = false },
@@ -1831,7 +1740,6 @@ private fun ConfiguracionUsuarioScreen(
         )
     }
 
-    // Diálogo: Privacidad y datos
     if (mostrarDialogoPrivacidad) {
         AlertDialog(
             onDismissRequest = { mostrarDialogoPrivacidad = false },
@@ -1897,7 +1805,6 @@ private fun ConfiguracionUsuarioScreen(
         )
     }
 
-    // Diálogo: Almacenamiento y rendimiento
     if (mostrarDialogoAlmacenamiento) {
         AlertDialog(
             onDismissRequest = { mostrarDialogoAlmacenamiento = false },
@@ -1960,7 +1867,6 @@ private fun ConfiguracionUsuarioScreen(
         )
     }
 
-    // Diálogo: Seguridad
     if (mostrarDialogoSeguridad) {
         AlertDialog(
             onDismissRequest = { mostrarDialogoSeguridad = false },
@@ -2040,8 +1946,6 @@ private fun ConfiguracionUsuarioScreen(
         )
     }
 
-    // Diálogo: Cambiar contraseña
-    // Panel de administración (M08): solo se puede abrir si el rol cambia roles
     if (mostrarPanelRoles && rol.puedeCambiarRoles) {
         AdministracionRolesDialogo(
             usuarioIdActual = usuarioIdRemoto,
@@ -2137,7 +2041,6 @@ private fun ConfiguracionUsuarioScreen(
         )
     }
 
-    // Diálogo: Cerrar sesión
     if (mostrarDialogoCerrarSesion) {
         AlertDialog(
             onDismissRequest = { mostrarDialogoCerrarSesion = false },
@@ -2177,7 +2080,6 @@ private fun ConfiguracionUsuarioScreen(
         )
     }
 
-    // Diálogo: Eliminar cuenta
     if (mostrarDialogoEliminarCuenta) {
         AlertDialog(
             onDismissRequest = { mostrarDialogoEliminarCuenta = false },
@@ -2196,7 +2098,6 @@ private fun ConfiguracionUsuarioScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        // DELETE /api/usuarios/{id}: borra el perfil en la base de datos del servidor
                         usuarioIdRemoto?.let { id -> authViewModel.eliminarCuenta(id) }
                         mainViewModel.eliminarCuentaUsuario()
                         cursosViewModel.cancelarSuscripcionPro()
@@ -2219,7 +2120,6 @@ private fun ConfiguracionUsuarioScreen(
         )
     }
 
-    // Diálogo: FAQ
     if (mostrarDialogoFaq) {
         AlertDialog(
             onDismissRequest = { mostrarDialogoFaq = false },
@@ -2256,7 +2156,6 @@ private fun ConfiguracionUsuarioScreen(
         )
     }
 
-    // Diálogo: Información legal
     if (mostrarDialogoLegal) {
         AlertDialog(
             onDismissRequest = { mostrarDialogoLegal = false },
@@ -2310,7 +2209,6 @@ private fun ConfiguracionUsuarioScreen(
                 .padding(PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 1. Cabecera superior idéntica a Pinterest: <        Tu cuenta
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -2346,7 +2244,6 @@ private fun ConfiguracionUsuarioScreen(
                 Spacer(modifier = Modifier.size(40.dp))
             }
 
-            // 2. Tarjeta superior del perfil (Formato Pinterest)
             Surface(
                 shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f),
@@ -2385,7 +2282,6 @@ private fun ConfiguracionUsuarioScreen(
                         }
                     }
 
-                    // Botón "Ver perfil" (Único botón, sin opciones inexistentes como compartir perfil)
                     Button(
                         onClick = onVerPerfil,
                         shape = RoundedCornerShape(50),
@@ -2408,9 +2304,6 @@ private fun ConfiguracionUsuarioScreen(
                 }
             }
 
-            // =================================================================
-            // SECCIÓN 1: CONFIGURACIÓN
-            // =================================================================
             PinterestSectionHeader("Configuración")
 
             PinterestSettingsItem(
@@ -2443,9 +2336,6 @@ private fun ConfiguracionUsuarioScreen(
                 onClick = { mostrarDialogoAlmacenamiento = true }
             )
 
-            // =================================================================
-            // ADMINISTRACIÓN (solo ADMIN, Rol.puedeCambiarRoles)
-            // =================================================================
             if (rol.puedeCambiarRoles) {
                 PinterestSectionHeader("Administración")
 
@@ -2457,9 +2347,6 @@ private fun ConfiguracionUsuarioScreen(
                 )
             }
 
-            // =================================================================
-            // SECCIÓN 2: INICIO DE SESIÓN Y SEGURIDAD
-            // =================================================================
             PinterestSectionHeader("Inicio de sesión y seguridad")
 
             PinterestSettingsItem(
@@ -2493,9 +2380,6 @@ private fun ConfiguracionUsuarioScreen(
                 )
             }
 
-            // =================================================================
-            // SECCIÓN 3: SOPORTE Y AYUDA
-            // =================================================================
             PinterestSectionHeader("Soporte y ayuda")
 
             PinterestSettingsItem(
@@ -2541,7 +2425,6 @@ private fun ConfiguracionUsuarioScreen(
     }
 }
 
-/** Rol de la cuenta (M08): Invitado, Cliente, Chef o Administrador. */
 @Composable
 private fun InsigniaRol(rol: Rol) {
     Surface(

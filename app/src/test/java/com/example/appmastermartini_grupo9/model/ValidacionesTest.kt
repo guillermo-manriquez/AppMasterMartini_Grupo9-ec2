@@ -8,7 +8,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Reglas del formulario de recetas (mismas que valida el backend). */
 class ValidadorRecetaTest {
 
     private val valido = RecetaFormulario(
@@ -67,7 +66,6 @@ class ValidadorRecetaTest {
     }
 }
 
-/** Validaciones chilenas del registro (RUT módulo 11, teléfono, correo). */
 class ValidacionesChileTest {
 
     @Test

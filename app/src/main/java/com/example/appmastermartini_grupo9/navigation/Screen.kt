@@ -2,48 +2,37 @@ package com.example.appmastermartini_grupo9.navigation
 
 import android.net.Uri
 
-/**
- * Sealed class para definir rutas tipo-safe en la navegación de Jetpack Compose.
- */
 sealed class Screen(val route: String) {
-    // Pantalla de Inicio / Splash Screen Animada
     data object Splash : Screen("splash_page")
 
-    // Inicio y secciones principales
-    data object Home : Screen("home_page")                // Descubre
+    data object Home : Screen("home_page")
     data object Recetas : Screen("recetas_page")
-    data object Profile : Screen("profile_page")          // Productos ("Productos")
+    data object Profile : Screen("profile_page")
     data object CrearReceta : Screen("crear_receta_page")
-    data object Cursos : Screen("cursos_page")            // Cursos ("Aprende")
+    data object Cursos : Screen("cursos_page")
 
-    // EP4: microservicios propios y API externa
-    data object RecetarioNube : Screen("recetario_nube_page")   // CRUD en ms-recetas
-    data object RecetaForm : Screen("receta_form_page")         // Crear / editar (POST / PUT)
-    data object PostresMundo : Screen("postres_mundo_page")     // API externa TheMealDB
+    data object RecetarioNube : Screen("recetario_nube_page")
+    data object RecetaForm : Screen("receta_form_page")
+    data object PostresMundo : Screen("postres_mundo_page")
 
-    // Rutas del foro heredado, fuera del grafo de navegación.
     data object Comunidad : Screen("comunidad_page")
 
     data class PostDetalle(val postId: Int) : Screen("post_detalle/$postId")
 
-    // Perfil del usuario
     data object CamaraFoto : Screen("camara_page")
 
-    // Perfil público de otro creador de la comunidad (ej. Don Saco Roto)
     data class PerfilCreador(val autorNombre: String) : Screen("perfil_creador/${Uri.encode(autorNombre)}") {
         companion object {
             const val ROUTE_PATTERN = "perfil_creador/{autorNombre}"
         }
     }
 
-    // Detalles contextuales
     data class RecetaDetalle(val recetaId: Int) : Screen("receta_detalle/$recetaId") {
         companion object {
             const val ROUTE_PATTERN = "receta_detalle/{recetaId}"
         }
     }
 
-    // Rutas de autenticación y complementarias
     data object FontOnboarding : Screen("font_onboarding_page")
     data object Login : Screen("login_page")
     data object Registro : Screen("registro")

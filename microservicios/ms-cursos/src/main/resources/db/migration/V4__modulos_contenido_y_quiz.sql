@@ -1,5 +1,3 @@
--- M13: módulos, contenido real de las 38 lecciones, video opcional por lección y quiz final por curso.
--- Un curso queda terminado cuando se completan todas las lecciones Y se aprueba el quiz (>= 60%).
 
 CREATE TABLE modulos (
     curso_id BIGINT       NOT NULL,
@@ -9,11 +7,9 @@ CREATE TABLE modulos (
     CONSTRAINT fk_modulos_curso FOREIGN KEY (curso_id) REFERENCES cursos (id) ON DELETE CASCADE
 );
 
--- Número de módulo al que pertenece la lección, y nombre del video (recurso raw de la app) si tiene
 ALTER TABLE lecciones ADD COLUMN modulo INT NOT NULL DEFAULT 1;
 ALTER TABLE lecciones ADD COLUMN video VARCHAR(100);
 
--- Preguntas de opción múltiple; opciones una por línea, respuesta_correcta = índice (0..n-1). Nunca se envía a la app.
 CREATE TABLE preguntas (
     id                 BIGINT       NOT NULL AUTO_INCREMENT,
     curso_id           BIGINT       NOT NULL,
@@ -28,10 +24,8 @@ CREATE TABLE preguntas (
 
 ALTER TABLE inscripciones ADD COLUMN quiz_aprobado BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE inscripciones ADD COLUMN quiz_porcentaje INT;
--- Las inscripciones que ya habían terminado (regla anterior) se respetan
 UPDATE inscripciones SET quiz_aprobado = TRUE WHERE fecha_termino IS NOT NULL;
 
--- ===================== Curso 1 =====================
 INSERT INTO modulos (curso_id, numero, titulo) VALUES
     (1, 1, 'Fundamentos del chocolate'),
     (1, 2, 'Elaboración del bombón'),
@@ -185,7 +179,6 @@ A 15–18 °C y baja humedad
 Al sol para que no se humedezcan
 En el congelador', 1);
 
--- ===================== Curso 2 =====================
 INSERT INTO modulos (curso_id, numero, titulo) VALUES
     (2, 1, 'La crema Decor Up'),
     (2, 2, 'Decoración y rellenos'),
@@ -321,7 +314,6 @@ Mantenerla a 2–4 °C
 Sacarla y guardarla varias veces
 Rotularla con fecha', 2);
 
--- ===================== Curso 3 =====================
 INSERT INTO modulos (curso_id, numero, titulo) VALUES
     (3, 1, 'Masa y materia grasa'),
     (3, 2, 'Laminado y formado'),
@@ -472,7 +464,6 @@ Horno muy frío
 Fermentación correcta
 Poca fermentación o masa trabajada en caliente', 3);
 
--- ===================== Curso 4 =====================
 INSERT INTO modulos (curso_id, numero, titulo) VALUES
     (4, 1, 'Formulación'),
     (4, 2, 'Producción y servicio');
@@ -585,7 +576,6 @@ Para que sea más dulce', 1),
 4 a 6 °C
 0 a 2 °C', 0);
 
--- ===================== Curso 5 =====================
 INSERT INTO modulos (curso_id, numero, titulo) VALUES
     (5, 1, 'Material y estructura'),
     (5, 2, 'Modelado y acabado'),
@@ -761,7 +751,6 @@ Lejos del calor y la luz directa
 Al lado de la cocina
 Junto a una ventana soleada', 1);
 
--- ===================== Curso 6 =====================
 INSERT INTO modulos (curso_id, numero, titulo) VALUES
     (6, 1, 'Base y glaseado'),
     (6, 2, 'Técnicas de baño'),
@@ -886,7 +875,6 @@ Totalmente congelado
 Semicongelado
 A temperatura ambiente', 2);
 
--- ===================== Curso 7 =====================
 INSERT INTO modulos (curso_id, numero, titulo) VALUES
     (7, 1, 'La crema base'),
     (7, 2, 'Aplicaciones'),

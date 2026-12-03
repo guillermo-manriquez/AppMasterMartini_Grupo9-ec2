@@ -1,4 +1,3 @@
--- Recetas de ejemplo (datos ficticios). Ingredientes y pasos: uno por línea.
 INSERT INTO recetas (titulo, descripcion, categoria, porciones, tiempo_minutos, dificultad, ingredientes, pasos, producto_martini, autor_nombre, autor_id, fecha_creacion, fecha_actualizacion)
 VALUES ('Bombones de chocolate amargo con relleno de frambuesa',
         'Bombones brillantes de chocolate amargo templado con un ganache ácido de frambuesa. Ideales para vitrina de chocolatería.',

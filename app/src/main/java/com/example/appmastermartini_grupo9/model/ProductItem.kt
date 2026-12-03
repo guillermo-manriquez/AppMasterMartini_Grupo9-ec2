@@ -2,9 +2,6 @@ package com.example.appmastermartini_grupo9.model
 
 import androidx.annotation.DrawableRes
 
-/**
- * Modelo de datos representativo de las líneas de productos de Master Martini Chile.
- */
 data class ProductItem(
     val id: String,
     val name: String,

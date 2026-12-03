@@ -3,19 +3,12 @@ package com.example.appmastermartini_grupo9.model
 import com.example.appmastermartini_grupo9.data.remote.dto.RecetaDto
 import com.example.appmastermartini_grupo9.data.remote.dto.RecetaRequest
 
-/** Opciones fijas que muestran los selectores del formulario. */
 object OpcionesReceta {
     val categorias = listOf("Chocolatería", "Pastelería", "Bollería", "Gelato", "Salados")
     val dificultades = listOf("Fácil", "Media", "Avanzada")
     val productos = listOf("Ariba", "Caravella", "Decor Up", "OraSì", "Maxime")
 }
 
-/**
- * Estado del formulario para crear/editar una receta del microservicio.
- * id == null  -> receta nueva (POST)
- * id != null  -> edición (PUT)
- * Los números se guardan como texto porque así llegan desde el TextField.
- */
 data class RecetaFormulario(
     val id: Long? = null,
     val titulo: String = "",
@@ -31,7 +24,6 @@ data class RecetaFormulario(
 ) {
     val esEdicion: Boolean get() = id != null
 
-    /** Convierte el formulario al JSON que espera el microservicio. */
     fun aRequest(autorNombre: String, autorId: Long?): RecetaRequest = RecetaRequest(
         titulo = titulo.trim(),
         descripcion = descripcion.trim(),
@@ -47,7 +39,6 @@ data class RecetaFormulario(
     )
 
     companion object {
-        /** Carga una receta existente en el formulario para editarla. */
         fun desde(receta: RecetaDto) = RecetaFormulario(
             id = receta.id,
             titulo = receta.titulo,
@@ -61,16 +52,11 @@ data class RecetaFormulario(
             productoMartini = receta.productoMartini ?: OpcionesReceta.productos[0]
         )
 
-        /** Quita líneas vacías y espacios sobrantes (un ingrediente/paso por línea). */
         fun limpiarLineas(texto: String): String =
             texto.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
     }
 }
 
-/**
- * Reglas de validación del formulario (las mismas que valida el backend con @Valid).
- * Devuelve un mapa campo -> mensaje. Si está vacío, el formulario es válido.
- */
 object ValidadorReceta {
     fun validar(form: RecetaFormulario): Map<String, String> {
         val errores = mutableMapOf<String, String>()

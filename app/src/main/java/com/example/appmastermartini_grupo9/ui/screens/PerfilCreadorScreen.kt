@@ -65,15 +65,6 @@ import com.example.appmastermartini_grupo9.viewmodel.ColeccionesViewModel
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
 
-/**
- * =========================================================================
- * PANTALLA DE PERFIL PÚBLICO DE CREADOR (DON SACO ROTO & CHEFS DE LA COMUNIDAD)
- * - Muestra la cabecera inmersiva Hero Portrait (estilo Olivia Beits / Pinterest)
- *   con foto a pantalla completa, degradado, identidad y estadísticas.
- * - Muestra abajo las recetas del creador en formato de Pines de Pinterest
- *   (mosaico escalonado de 2 columnas) para explorarlas y guardarlas fácilmente.
- * =========================================================================
- */
 @Composable
 fun PerfilCreadorScreen(
     autorNombre: String = "Don Saco Roto",
@@ -86,7 +77,6 @@ fun PerfilCreadorScreen(
     val todasLasRecetas = recetasViewModel.uiState.collectAsState().value.recetas
     val recetasGuardadasIds = coleccionesViewModel.uiState.collectAsState().value.recetasGuardadasIds
 
-    // Intercepta el botón/gesto de atrás físico de Android
     BackHandler {
         onBack()
     }
@@ -111,13 +101,11 @@ fun PerfilCreadorScreen(
                 .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
         ) {
-            // 1. CABECERA HERO INMERSIVA ESTILO MOCKUP
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(285.dp)
             ) {
-                // Imagen de fondo (Hero portrait)
                 Image(
                     painter = painterResource(id = fotoHeroRes),
                     contentDescription = "Foto de portada $autorNombre",
@@ -125,7 +113,6 @@ fun PerfilCreadorScreen(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                // Degradado inferior difuminado suave
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -142,7 +129,6 @@ fun PerfilCreadorScreen(
                         )
                 )
 
-                // Barra superior de navegación flotante translúcida (← y Compartir)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -187,7 +173,6 @@ fun PerfilCreadorScreen(
                     }
                 }
 
-                // Identidad central del Creador sobre el degradado
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -197,7 +182,6 @@ fun PerfilCreadorScreen(
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 12.dp)
                 ) {
-                    // Nombre del creador
                     Text(
                         text = autorNombre,
                         style = MaterialTheme.typography.headlineMedium.copy(
@@ -208,7 +192,6 @@ fun PerfilCreadorScreen(
                         color = Color.White
                     )
 
-                    // @handle
                     Text(
                         text = handleTexto,
                         style = MaterialTheme.typography.bodyMedium.copy(
@@ -220,7 +203,6 @@ fun PerfilCreadorScreen(
                 }
             }
 
-            // 2. SECCIÓN INFERIOR: RECETAS EN FORMATO PINES DE PINTEREST & COMUNIDAD
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -266,9 +248,6 @@ fun PerfilCreadorScreen(
     }
 }
 
-/**
- * Mosaico escalonado de 2 columnas con tarjetas estilo Pines de Pinterest.
- */
 @Composable
 private fun CreatorRecipePinsMasonry(
     recetas: List<RecetaOficial>,
@@ -317,9 +296,6 @@ private fun CreatorRecipePinsMasonry(
     }
 }
 
-/**
- * Tarjeta individual de receta en formato Pin de Pinterest.
- */
 @Composable
 private fun CreatorPinCard(
     receta: RecetaOficial,
@@ -368,7 +344,6 @@ private fun CreatorPinCard(
                     )
             )
 
-            // Indicador de video si la receta tiene formato audiovisual
             if (receta.videoRes != 0 || receta.videoUri != null) {
                 Surface(
                     shape = CircleShape,
@@ -389,7 +364,6 @@ private fun CreatorPinCard(
                 }
             }
 
-            // Botón superior de Guardar/Marcador para que el usuario guarde la receta
             Surface(
                 onClick = onToggleGuardar,
                 shape = CircleShape,
@@ -409,7 +383,6 @@ private fun CreatorPinCard(
                 }
             }
 
-            // Info inferior: Título de la receta (sin tiempo)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

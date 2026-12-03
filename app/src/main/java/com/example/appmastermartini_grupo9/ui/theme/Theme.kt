@@ -33,30 +33,30 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = MartiniGreen,                   // #004D42 Verde principal Master Martini
-    onPrimary = MartiniWhite,                 // #FFFFFF
-    primaryContainer = MartiniGreenContainer, // #CFD7CB Salvia suave
-    onPrimaryContainer = MartiniGreenDark,    // #001311
-    secondary = MartiniDarkKhaki,             // #B69F58 Dorado institucional
-    onSecondary = MartiniWhite,               // #FFFFFF
-    secondaryContainer = MartiniKhaki,        // #FDF69E Khaki luminoso
-    onSecondaryContainer = MartiniSaddleBrown,// #3B2F21 Cacao
-    tertiary = MartiniSaddleBrown,            // #3B2F21
+    primary = MartiniGreen,
+    onPrimary = MartiniWhite,
+    primaryContainer = MartiniGreenContainer,
+    onPrimaryContainer = MartiniGreenDark,
+    secondary = MartiniDarkKhaki,
+    onSecondary = MartiniWhite,
+    secondaryContainer = MartiniKhaki,
+    onSecondaryContainer = MartiniSaddleBrown,
+    tertiary = MartiniSaddleBrown,
     onTertiary = MartiniWhite,
-    background = MartiniFloralWhite,          // #F8F8F2 Blanco cálido
-    surface = MartiniWhite,                   // #FFFFFF
-    surfaceVariant = MartiniWhiteSmoke,       // #F2F3F5
-    onBackground = MartiniCharcoal,           // #212326
-    onSurface = MartiniCharcoal,              // #212326
-    onSurfaceVariant = MartiniSlate,          // #304148
-    error = MartiniCrimson,                   // #E0284F
+    background = MartiniFloralWhite,
+    surface = MartiniWhite,
+    surfaceVariant = MartiniWhiteSmoke,
+    onBackground = MartiniCharcoal,
+    onSurface = MartiniCharcoal,
+    onSurfaceVariant = MartiniSlate,
+    error = MartiniCrimson,
     onError = MartiniWhite
 )
 
 @Composable
 fun AppMasterMartini_Grupo9Theme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false, // Desactivado por defecto para preservar identidad de marca Master Martini
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

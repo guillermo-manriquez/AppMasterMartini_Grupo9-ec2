@@ -47,13 +47,6 @@ import com.example.appmastermartini_grupo9.data.remote.dto.PostreDto
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.viewmodel.PostresViewModel
 
-/**
- * =========================================================================
- * POSTRES DEL MUNDO — consumo de API EXTERNA (TheMealDB) con Retrofit.
- * Solo lectura: inspiración internacional para pasteleros.
- * No toca la base de datos ni los microservicios propios.
- * =========================================================================
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostresMundoScreen(
@@ -70,10 +63,7 @@ fun PostresMundoScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text("Postres del mundo", fontWeight = FontWeight.Bold)
-                        Text("Inspiración internacional · API TheMealDB", style = MaterialTheme.typography.bodySmall)
-                    }
+                    Text("Postres del mundo", fontWeight = FontWeight.Bold)
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -119,7 +109,6 @@ fun PostresMundoScreen(
         }
     }
 
-    // Detalle: GET lookup.php?i={id}
     estado.detalle?.let { postre ->
         AlertDialog(
             onDismissRequest = viewModel::cerrarDetalle,

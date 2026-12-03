@@ -19,17 +19,9 @@ data class ComunidadUiState(
     val postsLikeadosIds: Set<Int> = emptySet(),
     val postsGuardadosIds: Set<Int> = emptySet(),
     val postsRepostedIds: Set<Int> = emptySet(),
-    /** Claves "postId-comentarioId" de las respuestas con "me gusta". */
     val comentariosLikeadosIds: Set<String> = emptySet()
 )
 
-/**
- * Foro de Comunidad: publicaciones, likes, reposts, guardados, comentarios
- * e hilos de consulta vinculados a recetas de Descubre.
- *
- * No conoce la sesión: quien llama pasa el autor y su [Rol]; cada acción revisa el permiso
- * (aunque la pantalla ya oculte el botón) y no hace nada si el rol no lo permite.
- */
 class ComunidadViewModel(
     repository: ComunidadRepository = ComunidadRepositoryLocal()
 ) : ViewModel() {
@@ -66,10 +58,6 @@ class ComunidadViewModel(
     fun obtenerHiloDeRecetaOficial(recetaId: Int): PublicacionComunidad? =
         _uiState.value.publicaciones.find { it.recetaOficialId == recetaId }
 
-    /**
-     * Si la receta ya tiene un hilo de consulta en Comunidad, devuelve su ID.
-     * Si no existe aún, abre un hilo limpio de consulta técnica vinculado a esa receta.
-     */
     fun obtenerOCrearHiloDeReceta(receta: RecetaOficial): Int {
         obtenerHiloDeRecetaOficial(receta.id)?.let { return it.id }
 
@@ -95,7 +83,6 @@ class ComunidadViewModel(
         return nuevoId
     }
 
-    /** Devuelve false si el rol no puede comentar o el texto está vacío. */
     fun agregarComentario(
         postId: Int,
         texto: String,
@@ -125,19 +112,16 @@ class ComunidadViewModel(
         return true
     }
 
-    /** Comenta en el hilo de la receta (lo crea si no existe). Un invitado no abre hilos vacíos. */
     fun agregarComentarioAReceta(receta: RecetaOficial, texto: String, autor: String, rol: Rol): Boolean {
         if (!rol.puedeComentar || texto.isBlank()) return false
         return agregarComentario(obtenerOCrearHiloDeReceta(receta), texto, autor, rol)
     }
 
-    /** Moderación: borra un comentario de cualquier usuario. Devuelve false si el rol no modera. */
     fun eliminarComentario(postId: Int, comentarioId: Int, rol: Rol): Boolean {
         if (!rol.puedeEliminarComentariosAjenos) return false
         _uiState.update { estado ->
             estado.copy(publicaciones = estado.publicaciones.map { post ->
                 if (post.id != postId) post
-                // También se van las respuestas a ese comentario, para no dejarlas colgando
                 else post.copy(comentarios = post.comentarios.filterNot {
                     it.id == comentarioId || it.parentComentarioId == comentarioId
                 })
@@ -146,7 +130,6 @@ class ComunidadViewModel(
         return true
     }
 
-    /** Borra una publicación propia, o una ajena si el rol modera. */
     fun eliminarPublicacion(postId: Int, rol: Rol): Boolean {
         val post = obtenerPostPorId(postId) ?: return false
         val permitido = (post.esPropiaUsuario && rol.puedePublicar) || rol.puedeModerar
@@ -155,10 +138,6 @@ class ComunidadViewModel(
         return true
     }
 
-    /**
-     * Publica una consulta técnica, dato de oficio o foto de "Así me quedó" en el foro.
-     * Devuelve el ID de la nueva publicación, o null si el rol no puede publicar.
-     */
     fun publicarEnForoComunidad(
         tipoPublicacion: String,
         titulo: String,
@@ -194,7 +173,6 @@ class ComunidadViewModel(
         return nuevoId
     }
 
-    /** Marca como propias las publicaciones cuyo autor es el usuario activo ("" = nadie). */
     fun sincronizarConUsuario(nombreActual: String) {
         _uiState.update { estado ->
             estado.copy(publicaciones = estado.publicaciones.map { post ->

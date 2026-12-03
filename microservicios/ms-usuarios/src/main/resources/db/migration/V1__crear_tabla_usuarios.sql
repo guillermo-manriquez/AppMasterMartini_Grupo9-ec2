@@ -1,4 +1,3 @@
--- Tabla de usuarios: clientes y prospectos segmentados (compatible con MySQL y H2 en modo MySQL)
 CREATE TABLE usuarios (
     id             BIGINT       NOT NULL AUTO_INCREMENT,
     nombre         VARCHAR(100) NOT NULL,

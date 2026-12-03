@@ -115,14 +115,12 @@ fun HomeScreen(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Microservicio ms-recetas (CRUD)
                 AccesoDescubre(
                     label = "Recetario Martini",
                     icon = Icons.Default.CloudSync,
                     onClick = { viewModel.navigateTo(Screen.RecetarioNube) },
                     modifier = Modifier.weight(1f)
                 )
-                // API externa TheMealDB
                 AccesoDescubre(
                     label = "Postres del mundo",
                     icon = Icons.Default.Public,

@@ -13,7 +13,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Foro de Comunidad (ComunidadViewModel). */
 class ComunidadViewModelTest {
 
     private val viewModel = ComunidadViewModel()
@@ -83,7 +82,7 @@ class ComunidadViewModelTest {
         assertEquals("Ana", hilo.comentarios.last().autor)
 
         assertEquals(hilo.id, viewModel.obtenerOCrearHiloDeReceta(receta))
-        assertFalse(viewModel.agregarComentario(hilo.id, "   ", autor = "Ana", rol = Rol.CLIENTE)) // vacío: se ignora
+        assertFalse(viewModel.agregarComentario(hilo.id, "   ", autor = "Ana", rol = Rol.CLIENTE))
         assertEquals(1, viewModel.obtenerPostPorId(hilo.id)!!.comentarios.size)
     }
 
@@ -152,8 +151,8 @@ class ComunidadViewModelTest {
 
     @Test
     fun `eliminar publicacion propia o como moderador`() {
-        viewModel.sincronizarConUsuario("Valentina Soto") // 201 pasa a ser propia
-        assertFalse(viewModel.eliminarPublicacion(202, Rol.CLIENTE)) // ajena
+        viewModel.sincronizarConUsuario("Valentina Soto")
+        assertFalse(viewModel.eliminarPublicacion(202, Rol.CLIENTE))
         assertFalse(viewModel.eliminarPublicacion(201, Rol.INVITADO))
         assertFalse(viewModel.eliminarPublicacion(-1, Rol.ADMIN))
 

@@ -145,7 +145,6 @@ fun CursosScreen(
 
     BackHandler(enabled = curso != null, onBack = volver)
 
-    // M14: felicitación con el certificado recién emitido (tiene prioridad sobre el quiz que la originó)
     val certificadoNuevo = estado.certificadoNuevo
     val cerrarFelicitacion = {
         cursosViewModel.cerrarFelicitacion()
@@ -153,7 +152,6 @@ fun CursosScreen(
     }
     BackHandler(enabled = certificadoNuevo != null, onBack = cerrarFelicitacion)
 
-    // Avisos cortos del ViewModel (errores del servidor, curso terminado)
     LaunchedEffect(estado.mensaje) {
         estado.mensaje?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
@@ -161,7 +159,6 @@ fun CursosScreen(
         }
     }
 
-    // Invitado: puede ver el catálogo, pero para inscribirse debe iniciar sesión
     if (estado.pedirLogin) {
         AlertDialog(
             onDismissRequest = { cursosViewModel.loginSolicitudAtendida() },
@@ -215,7 +212,6 @@ fun CursosScreen(
             onBack = volver,
             onInscribir = {
                 cursosViewModel.inscribirCurso(curso.id)
-                // Un invitado se queda en el detalle (ve el diálogo de inicio de sesión)
                 if (estado.usuarioId != null) leccionId = curso.lecciones.firstOrNull()?.id
             },
             onComprar = { activarPro -> cursosViewModel.comprarCurso(curso.id, activarPro) },
@@ -246,9 +242,6 @@ fun CursosScreen(
     }
 }
 
-// =========================================================================
-// CATÁLOGO
-// =========================================================================
 
 @Composable
 private fun CatalogoCursos(
@@ -280,7 +273,6 @@ private fun CatalogoCursos(
     ColumnaCursos {
         MartiniTopHeader(title = "Cursos", onBackClick = onBack)
 
-        // Estados de carga, error y vacío (el catálogo viene de ms-cursos)
         if (cursos.isEmpty()) {
             Box(modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp), contentAlignment = Alignment.Center) {
                 when {
@@ -303,7 +295,6 @@ private fun CatalogoCursos(
 
         if (cursosEnProgreso.isNotEmpty()) {
             TituloSeccion("Mis cursos en progreso")
-            // Carrusel horizontal: se sale del padding de la columna para llegar al borde
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(end = 4.dp)
@@ -440,9 +431,6 @@ private fun FiltroEspecialidad(
     }
 }
 
-// =========================================================================
-// DETALLE
-// =========================================================================
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -471,7 +459,6 @@ private fun DetalleCurso(
         Text(curso.titulo, style = MaterialTheme.typography.headlineMedium)
         Valoracion(curso.rating, curso.reviewsCount)
 
-        // Ficha del curso: chef, nivel, duración, lecciones e insumo clave
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = colorFondoCurso(curso),
@@ -531,7 +518,6 @@ private fun DetalleCurso(
         Text(curso.descripcionDetallada, style = MaterialTheme.typography.bodyLarge)
 
         TituloSeccion("Contenido del curso")
-        // Lecciones agrupadas por módulo (las que apunten a un módulo que no existe van al final)
         val numerosModulo = curso.modulos.map { it.numero }.toSet()
         val grupos = curso.modulos.map { it.numero to "Módulo ${it.numero} · ${it.titulo}" } +
             listOf(null to (if (curso.modulos.isEmpty()) null else "Otras lecciones"))
@@ -590,7 +576,6 @@ private fun FilaFicha(icono: ImageVector, etiqueta: String, valor: String) {
     }
 }
 
-/** Estado del quiz final en el detalle: bloqueado, disponible o aprobado. */
 @Composable
 private fun TarjetaQuiz(
     curso: CursoGastronomico,
@@ -642,7 +627,6 @@ private fun TarjetaQuiz(
     }
 }
 
-/** Lección con ícono de estado: bloqueada (sin acceso), pendiente o completada. */
 @Composable
 private fun FilaLeccion(leccion: LeccionCurso, bloqueada: Boolean, onClick: (() -> Unit)?) {
     val estado = when {
@@ -656,7 +640,6 @@ private fun FilaLeccion(leccion: LeccionCurso, bloqueada: Boolean, onClick: (() 
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Al completarse, el ícono cambia con un fundido
             AnimatedContent(
                 targetState = when {
                     bloqueada -> 0
@@ -689,9 +672,6 @@ private fun FilaLeccion(leccion: LeccionCurso, bloqueada: Boolean, onClick: (() 
     }
 }
 
-// =========================================================================
-// LECCIÓN
-// =========================================================================
 
 @Composable
 private fun PantallaLeccion(
@@ -704,7 +684,6 @@ private fun PantallaLeccion(
     quizDisponible: Boolean,
     onRendirQuiz: () -> Unit
 ) {
-    // "Marcar como completada" se habilita al llegar al final del contenido o al reproducir el video
     val scroll = key(leccion.id) { rememberScrollState() }
     var revisada by rememberSaveable(leccion.id) { mutableStateOf(false) }
     LaunchedEffect(leccion.id) {
@@ -745,7 +724,6 @@ private fun PantallaLeccion(
             }
         }
 
-        // Animación breve al completar: el botón se convierte en un sello con rebote
         AnimatedContent(
             targetState = leccion.completada,
             transitionSpec = {
@@ -810,7 +788,6 @@ private fun PantallaLeccion(
     }
 }
 
-/** Dibuja el texto de la lección: títulos de sección, viñetas, pasos numerados y párrafos. */
 @Composable
 private fun ContenidoLeccion(texto: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -845,9 +822,6 @@ private fun ContenidoLeccion(texto: String, modifier: Modifier = Modifier) {
     }
 }
 
-// =========================================================================
-// QUIZ FINAL
-// =========================================================================
 
 @Composable
 private fun PantallaQuiz(
@@ -859,7 +833,6 @@ private fun PantallaQuiz(
     onVolver: () -> Unit
 ) {
     val resultado = quiz.resultado
-    // Al llegar el resultado (o al reintentar) la pantalla vuelve arriba
     ColumnaCursos(scrollKey = if (resultado == null) 0 else 1) {
         MartiniTopHeader(title = "Quiz final", onBackClick = onVolver)
         Text(curso.titulo, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondary)
@@ -973,9 +946,6 @@ private fun PantallaQuiz(
     }
 }
 
-// =========================================================================
-// COMPONENTES COMPARTIDOS
-// =========================================================================
 
 @Composable
 private fun ColumnaCursos(
@@ -1001,7 +971,6 @@ private fun TituloSeccion(texto: String) {
     Text(texto, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
 }
 
-/** Portada con el badge de siglas (color propio del curso) y el badge de precio/descuento. */
 @Composable
 private fun PortadaConBadges(curso: CursoGastronomico) {
     Box {
@@ -1026,7 +995,6 @@ private fun BadgeSiglas(curso: CursoGastronomico, modifier: Modifier = Modifier)
     }
 }
 
-/** "Gratis", el badge del curso (descuento, "Nuevo", "Membresía Pro"...) o "Pro" si es de pago. */
 @Composable
 private fun BadgeOferta(curso: CursoGastronomico, modifier: Modifier = Modifier) {
     val texto = when {
@@ -1060,7 +1028,6 @@ private fun ChipEspecialidad(texto: String) {
     }
 }
 
-/** Estrellas (con media estrella) + "4,8 (2.431 reseñas)". */
 @Composable
 private fun Valoracion(rating: Float, resenas: Int) {
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1089,7 +1056,6 @@ private fun DatoCurso(icono: ImageVector, texto: String) {
     }
 }
 
-/** Precio del curso; si tiene precio original, se muestra tachado al lado. */
 @Composable
 private fun Precio(curso: CursoGastronomico) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1109,7 +1075,6 @@ private fun Precio(curso: CursoGastronomico) {
     }
 }
 
-/** Barra de progreso animada: al completar una lección avanza suavemente. */
 @Composable
 private fun ProgresoCurso(curso: CursoGastronomico) {
     val total = curso.lecciones.size
@@ -1188,15 +1153,7 @@ private fun DialogoCompraCurso(
     )
 }
 
-// =========================================================================
-// AYUDAS
-// =========================================================================
 
-/**
- * Fondo de la tarjeta: en modo claro, el color pastel propio del curso (colorFondoCardHex);
- * en modo oscuro, un tinte suave del color del badge sobre la superficie, para que el texto se lea.
- * El modo se deduce del fondo del tema porque la app tiene su propio interruptor de modo oscuro.
- */
 @Composable
 private fun colorFondoCurso(curso: CursoGastronomico): Color {
     val esquema = MaterialTheme.colorScheme
@@ -1212,5 +1169,4 @@ private val marcasDiacriticas = Regex("\\p{M}+")
 private fun normalizarBusqueda(texto: String): String =
     Normalizer.normalize(texto, Normalizer.Form.NFD).replace(marcasDiacriticas, "").lowercase()
 
-/** 2431 -> "2.431" */
 private fun formatoMiles(numero: Int): String = String.format(Locale.US, "%,d", numero).replace(',', '.')

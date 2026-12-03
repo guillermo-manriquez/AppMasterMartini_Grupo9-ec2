@@ -12,7 +12,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Recetas de Descubre y borrador de "+ Crear receta" (RecetasDescubreViewModel). */
 class RecetasDescubreViewModelTest {
 
     private val viewModel = RecetasDescubreViewModel()
@@ -80,7 +79,6 @@ class RecetasDescubreViewModelTest {
         viewModel.publicarRecetaDesdeBorrador("Ana", Rol.CLIENTE)
         viewModel.actualizarBorrador { it.copy(nombre = "Bombones", categoria = "Chocolatería") }
         viewModel.publicarRecetaDesdeBorrador("Ana", Rol.CLIENTE)
-        // Ids nuevos y distintos
         assertEquals(4, recetas().take(4).map { it.id }.toSet().size)
     }
 
@@ -90,7 +88,6 @@ class RecetasDescubreViewModelTest {
         assertEquals(0, viewModel.uiState.value.borrador.imagenRes)
         viewModel.actualizarBorrador { it.copy(nombre = "Sin foto") }
         val id = viewModel.publicarRecetaDesdeBorrador("Ana", Rol.CLIENTE)!!
-        // Sin portada elegida se usa la imagen por defecto
         assertTrue(viewModel.obtenerRecetaPorId(id)!!.imagenRes != 0)
 
         viewModel.actualizarVideoBorrador(null)
@@ -125,7 +122,6 @@ class RecetasDescubreViewModelTest {
         assertTrue(publicar(Rol.CHEF))
         assertTrue(publicar(Rol.ADMIN))
 
-        // Sin marcar la opción, ni un chef publica como oficial
         viewModel.actualizarBorrador { it.copy(nombre = "Normal") }
         val id = viewModel.publicarRecetaDesdeBorrador("Ana Pérez", Rol.CHEF)!!
         assertFalse(viewModel.obtenerRecetaPorId(id)!!.esOficialMartini)

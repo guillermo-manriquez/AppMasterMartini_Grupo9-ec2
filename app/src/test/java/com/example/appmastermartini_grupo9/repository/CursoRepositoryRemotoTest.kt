@@ -21,10 +21,6 @@ import org.junit.Test
 import retrofit2.Response
 import java.io.IOException
 
-/**
- * Prueba CursoRepositoryRemoto SIN servidor real: CursoApiService es un mock de MockK
- * que devuelve respuestas simuladas (200, 201, 404, 409, sin conexión).
- */
 class CursoRepositoryRemotoTest {
 
     private lateinit var api: CursoApiService
@@ -44,7 +40,7 @@ class CursoRepositoryRemotoTest {
 
         assertEquals(1, curso.id)
         assertEquals(setOf(EspecialidadCurso.CHOCOLATERIA, EspecialidadCurso.PASTELERIA_VITRINA), curso.especialidades)
-        assertEquals(listOf(1, 2), curso.lecciones.map { it.numero }) // ordenadas por número
+        assertEquals(listOf(1, 2), curso.lecciones.map { it.numero })
         assertEquals(101, curso.lecciones.first().id)
         assertEquals("Compara coberturas", curso.lecciones.first().contenido)
         assertEquals(2, curso.leccionesCount)
@@ -138,7 +134,6 @@ class CursoRepositoryRemotoTest {
         assertEquals(R.drawable.receta_gelato, imagenCurso("receta_gelato"))
     }
 
-    // ------------------------------ M13: módulos, video y quiz ------------------------------
 
     @Test
     fun `obtenerCursos convierte modulos, video y preguntas ordenados por numero`() = runTest {
@@ -194,7 +189,6 @@ class CursoRepositoryRemotoTest {
         assertEquals("Completa todas las lecciones antes de rendir el quiz", resultado.exceptionOrNull()?.message)
     }
 
-    // ------------------------------ certificados (M14) ------------------------------
 
     private fun certificadoDto(codigo: String = "MM-ABCD-EFGH") = CertificadoDto(
         codigo = codigo, usuarioId = 7, usuarioNombre = "Valentina Soto", cursoId = 1,

@@ -93,13 +93,6 @@ import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenDark
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
 
-/**
- * =========================================================================
- * EL "+" SUPERIOR: SELECTOR ENTRE SUBIR RECETA O PUBLICAR EN COMUNIDAD
- * - Opción 1: Subir receta → se publica en "Descubre" y en "Subidas" del perfil.
- * - Opción 2: Hacer consulta / post → se publica en el Foro de "Comunidad".
- * =========================================================================
- */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CrearRecetaScreen(
@@ -184,7 +177,6 @@ fun CrearRecetaScreen(
         }
     }
 
-    // Modal de acceso si el usuario cerró sesión, preservando intacto el borrador
     if (pedirInicioSesion) {
         var inputNombre by remember { mutableStateOf(nombreUsuarioActual) }
         var inputCorreo by remember { mutableStateOf(correoUsuarioActual) }
@@ -258,7 +250,6 @@ fun CrearRecetaScreen(
         )
     }
 
-    // Confirmación tras subir una Receta a Descubre
     if (recetaRecienPublicadaId != -1) {
         AlertDialog(
             onDismissRequest = {
@@ -314,9 +305,6 @@ fun CrearRecetaScreen(
         )
     }
 
-    // =========================================================================
-    // FORMULARIO DIRECTO PARA SUBIR RECETA
-    // =========================================================================
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -325,7 +313,6 @@ fun CrearRecetaScreen(
             .navigationBarsPadding()
             .imePadding()
     ) {
-        // Cabecera
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -362,9 +349,6 @@ fun CrearRecetaScreen(
             IconButtonOnClose(onClose = onClose)
         }
 
-        // =================================================================
-        // FORMULARIO: SUBIR RECETA (VA A DESCUBRE Y A SUBIDAS DEL PERFIL)
-        // =================================================================
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -495,7 +479,6 @@ fun CrearRecetaScreen(
                     }
                 }
 
-                // SECCION: VIDEO CLIP OPCIONAL
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -767,7 +750,6 @@ fun CrearRecetaScreen(
                     }
                 }
 
-                // Solo CHEF y ADMIN pueden publicar con el sello de receta oficial (Rol.puedePublicarRecetaOficial)
                 if (rol.puedePublicarRecetaOficial) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),

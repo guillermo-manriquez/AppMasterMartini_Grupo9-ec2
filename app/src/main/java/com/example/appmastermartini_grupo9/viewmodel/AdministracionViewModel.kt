@@ -15,16 +15,11 @@ import kotlinx.coroutines.launch
 data class AdministracionUiState(
     val cargando: Boolean = false,
     val usuarios: List<UsuarioDto> = emptyList(),
-    /** Usuario cuyo rol se está cambiando (para mostrar el progreso en su fila). */
     val cambiandoId: Long? = null,
     val error: String? = null,
     val mensaje: String? = null
 )
 
-/**
- * Panel de administración (solo ADMIN): lista las cuentas de ms-usuarios y cambia su rol
- * con PUT /api/usuarios/{id}/rol. El servidor decide en última instancia (403 si quien pide no es admin).
- */
 class AdministracionViewModel(
     private val repository: UsuarioRepository = UsuarioRepositoryRemoto()
 ) : ViewModel() {
@@ -41,10 +36,6 @@ class AdministracionViewModel(
         }
     }
 
-    /**
-     * Cambia el rol de [usuarioId]. [solicitanteId] es el id del admin con sesión (cabecera X-Usuario-Id)
-     * y [rolSolicitante] su rol: si no puede cambiar roles ni siquiera se llama al servidor.
-     */
     fun cambiarRol(usuarioId: Long, nuevoRol: Rol, solicitanteId: Long?, rolSolicitante: Rol) {
         if (!rolSolicitante.puedeCambiarRoles || solicitanteId == null) {
             _uiState.update { it.copy(mensaje = "Solo un administrador con sesión puede cambiar roles") }
@@ -63,7 +54,6 @@ class AdministracionViewModel(
                         )
                     }
                 }
-                // 403, 404, 409...: el mensaje viene del servidor (GlobalExceptionHandler de ms-usuarios)
                 .onFailure { e -> _uiState.update { it.copy(cambiandoId = null, mensaje = e.message) } }
         }
     }

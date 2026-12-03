@@ -2,10 +2,6 @@ package com.example.appmastermartini_grupo9.repository
 
 import com.example.appmastermartini_grupo9.model.CarpetaRecetas
 
-/**
- * Colecciones iniciales del usuario, en memoria.
- * Implementación local de [ColeccionesRepository] (antes en MainViewModel.crearCarpetasIniciales).
- */
 class ColeccionesRepositoryLocal : ColeccionesRepository {
 
     override fun obtenerGuardadasIniciales(): Set<Int> = setOf(100, 1, 2, 4, 7)

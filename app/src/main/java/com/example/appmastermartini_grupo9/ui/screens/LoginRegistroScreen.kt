@@ -92,25 +92,11 @@ import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 import com.example.appmastermartini_grupo9.viewmodel.PerfilViewModel
 import com.example.appmastermartini_grupo9.viewmodel.UsuarioViewModel
 
-/**
- * Modo de visualización de la pantalla de autenticación
- */
 enum class ModoAuth {
     LOGIN,
     REGISTRO
 }
 
-/**
- * =========================================================================
- * PANTALLA DE INICIO DE SESIÓN Y REGISTRO — MASTER MARTINI CHILE
- * Diseño estándar y profesional de aplicación móvil:
- * - Logo oficial Master Martini superior centrado.
- * - Selector moderno de pestañas [Iniciar Sesión] | [Registrarse].
- * - Formularios completamente en español con etiquetas claras y placeholders amigables.
- * - Campos con diseño Material3 accesible (borde visible, altura adaptable para adultos mayores).
- * - Indicadores accesibles de carga en acciones largas.
- * =========================================================================
- */
 @Composable
 fun LoginRegistroScreen(
     navController: NavController = rememberNavController(),
@@ -125,10 +111,8 @@ fun LoginRegistroScreen(
     val context = LocalContext.current
     var modoActual by rememberSaveable { mutableStateOf(modoInicial) }
 
-    // Estado de la autenticación contra el microservicio ms-usuarios
     val authState by authViewModel.uiState.collectAsState()
 
-    // Login o registro EXITOSO en el servidor -> guardamos sesión y vamos al Home
     LaunchedEffect(authState.usuarioAutenticado) {
         val usuario = authState.usuarioAutenticado ?: return@LaunchedEffect
         val handle = usuario.handle?.removePrefix("@").orEmpty()
@@ -147,7 +131,7 @@ fun LoginRegistroScreen(
             correo = usuario.correo,
             handle = handle,
             usuarioId = usuario.id,
-            rol = rolCuenta.name // se guarda para que el rol sobreviva al reinicio
+            rol = rolCuenta.name
         )
         perfilViewModel?.limpiarImagen()
         Toast.makeText(context, "¡Bienvenido, ${usuario.nombre}!", Toast.LENGTH_SHORT).show()
@@ -157,7 +141,6 @@ fun LoginRegistroScreen(
         }
     }
 
-    // Error del servidor (credenciales malas, correo repetido, servidor apagado...)
     LaunchedEffect(authState.error) {
         authState.error?.let { mensaje ->
             Toast.makeText(context, mensaje, Toast.LENGTH_LONG).show()
@@ -165,12 +148,10 @@ fun LoginRegistroScreen(
         }
     }
 
-    // Si el usuario está en Registro y pulsa volver atrás, retorna suavemente a Login
     BackHandler(enabled = modoActual == ModoAuth.REGISTRO) {
         modoActual = ModoAuth.LOGIN
     }
 
-    // Diálogo de recuperación de contraseña (M09: código de 6 dígitos con ms-usuarios)
     var mostrarDialogoRecuperar by rememberSaveable { mutableStateOf(false) }
 
     Surface(
@@ -201,7 +182,6 @@ fun LoginRegistroScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Logo oficial Master Martini
             Image(
                 painter = painterResource(id = R.drawable.logo_nb),
                 contentDescription = "Logo Master Martini",
@@ -213,7 +193,6 @@ fun LoginRegistroScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Selector moderno de pestañas: Iniciar Sesión / Registrarse
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -272,7 +251,6 @@ fun LoginRegistroScreen(
                             mostrarDialogoRecuperar = true
                         },
                         procesando = authState.cargando,
-                        // POST /api/usuarios/login en ms-usuarios
                         onLoginSubmit = { email, password ->
                             authViewModel.login(email, password)
                         },
@@ -288,9 +266,7 @@ fun LoginRegistroScreen(
                 } else {
                     FormularioRegistro(
                         procesando = authState.cargando,
-                        // POST /api/usuarios en ms-usuarios (registro de perfil segmentado)
                         onSignUpSubmit = { nombre, email, password, phone, direccion, rut, tipoNegocio ->
-                            // Guardamos el formulario local (lo usa la pantalla Resumen)
                             usuarioViewModel.onNombreChange(nombre)
                             usuarioViewModel.onHandleChange(email.substringBefore("@"))
                             usuarioViewModel.onCorreoChange(email)
@@ -313,7 +289,6 @@ fun LoginRegistroScreen(
         }
     }
 
-    // Recuperación de contraseña: correo -> código + nueva clave -> volver al login
     if (mostrarDialogoRecuperar) {
         RecuperarClaveDialogo(
             viewModel = recuperarClaveViewModel,
@@ -327,11 +302,6 @@ fun LoginRegistroScreen(
     }
 }
 
-/**
- * =========================================================================
- * FORMULARIO DE LOGIN CON FORMATO MÓVIL ESTÁNDAR
- * =========================================================================
- */
 @Composable
 private fun FormularioLogin(
     procesando: Boolean,
@@ -361,7 +331,6 @@ private fun FormularioLogin(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 1. Campo Correo electrónico
         AuthTextField(
             label = "Correo electrónico",
             value = email,
@@ -385,7 +354,6 @@ private fun FormularioLogin(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // 2. Campo Contraseña
         AuthTextField(
             label = "Contraseña",
             value = password,
@@ -418,7 +386,6 @@ private fun FormularioLogin(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
         )
 
-        // Enlace "¿Olvidaste tu contraseña?"
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -437,7 +404,6 @@ private fun FormularioLogin(
             )
         }
 
-        // Botón principal "Iniciar Sesión"
         Button(
             onClick = {
                 if (validar() && !procesandoLogin) {
@@ -489,7 +455,6 @@ private fun FormularioLogin(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Enlace inferior: "¿No tienes una cuenta? Regístrate"
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(bottom = 6.dp)
@@ -511,7 +476,6 @@ private fun FormularioLogin(
             )
         }
 
-        // Acceso directo para explorar como invitado
         TextButton(
             onClick = onExplorarComoInvitado,
             modifier = Modifier.padding(bottom = 12.dp)
@@ -526,11 +490,6 @@ private fun FormularioLogin(
     }
 }
 
-/**
- * =========================================================================
- * FORMULARIO DE REGISTRO CON FORMATO MÓVIL ESTÁNDAR
- * =========================================================================
- */
 private val TIPOS_NEGOCIO = listOf("Pastelería", "Panadería", "Chocolatería", "Heladería", "Restaurante", "Emprendedor")
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -539,7 +498,7 @@ private fun FormularioRegistro(
     procesando: Boolean,
     onSignUpSubmit: (
         nombre: String, email: String, pass: String, phone: String,
-        direccion: String, rut: String, tipoNegocio: String
+        direccion: String, rut: String, tipoNegocio: String?
     ) -> Unit,
     onBackToLogin: () -> Unit
 ) {
@@ -559,8 +518,9 @@ private fun FormularioRegistro(
     var emailError by rememberSaveable { mutableStateOf<String?>(null) }
     var passwordError by rememberSaveable { mutableStateOf<String?>(null) }
     val procesandoRegistro = procesando
-    // Segmentación pedida por el caso: tipo de negocio del cliente/prospecto
-    var tipoNegocio by rememberSaveable { mutableStateOf(TIPOS_NEGOCIO.first()) }
+    var esNegocio by rememberSaveable { mutableStateOf(false) }
+    var tipoNegocio by rememberSaveable { mutableStateOf<String?>(null) }
+    var mostrarErrorRubro by rememberSaveable { mutableStateOf(false) }
     var confirmPasswordError by rememberSaveable { mutableStateOf<String?>(null) }
     var phoneError by rememberSaveable { mutableStateOf<String?>(null) }
     var direccionError by remember { mutableStateOf<String?>(null) }
@@ -578,14 +538,14 @@ private fun FormularioRegistro(
         phoneError = errores[ValidadorAuth.TELEFONO]
         direccionError = errores[ValidadorAuth.DIRECCION]
         rutError = errores[ValidadorAuth.RUT]
-        return errores.isEmpty()
+        mostrarErrorRubro = esNegocio && tipoNegocio == null
+        return errores.isEmpty() && !mostrarErrorRubro
     }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 1. Nombre Completo
         AuthTextField(
             label = "Nombre completo",
             value = nombre,
@@ -609,7 +569,6 @@ private fun FormularioRegistro(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 3. Correo electrónico
         AuthTextField(
             label = "Correo electrónico",
             value = email,
@@ -633,7 +592,6 @@ private fun FormularioRegistro(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 4. Teléfono
         AuthTextField(
             label = "Teléfono de contacto",
             value = phone,
@@ -685,29 +643,64 @@ private fun FormularioRegistro(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Tipo de negocio (para segmentar a los clientes en ms-usuarios)
         Text(
-            text = "¿Qué tipo de negocio tienes?",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
+            text = "¿Cómo usarás Master Martini?",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.fillMaxWidth()
         )
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            TIPOS_NEGOCIO.forEach { opcion ->
-                FilterChip(
-                    selected = tipoNegocio == opcion,
-                    onClick = { tipoNegocio = opcion },
-                    label = { Text(opcion) }
+            FilterChip(
+                selected = !esNegocio,
+                onClick = {
+                    esNegocio = false
+                    mostrarErrorRubro = false
+                },
+                label = { Text("Para mí") }
+            )
+            FilterChip(
+                selected = esNegocio,
+                onClick = { esNegocio = true },
+                label = { Text("Para mi negocio") }
+            )
+        }
+        if (esNegocio) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "¿Cuál es el rubro de tu negocio?",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.fillMaxWidth()
+            )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TIPOS_NEGOCIO.forEach { opcion ->
+                    FilterChip(
+                        selected = tipoNegocio == opcion,
+                        onClick = {
+                            tipoNegocio = opcion
+                            mostrarErrorRubro = false
+                        },
+                        label = { Text(opcion) }
+                    )
+                }
+            }
+            if (mostrarErrorRubro) {
+                Text(
+                    text = "Selecciona un rubro para continuar",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 5. Contraseña
         AuthTextField(
             label = "Contraseña",
             value = password,
@@ -742,7 +735,6 @@ private fun FormularioRegistro(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 6. Confirmar Contraseña
         AuthTextField(
             label = "Confirmar contraseña",
             value = confirmPassword,
@@ -777,13 +769,13 @@ private fun FormularioRegistro(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Botón principal "Crear Cuenta"
         Button(
             onClick = {
                 if (validar() && !procesandoRegistro) {
                     onSignUpSubmit(
                         nombre.trim(), email.trim(), password, ValidacionesChile.normalizarTelefono(phone).orEmpty(),
-                        direccion.trim(), ValidacionesChile.normalizarRut(rut).orEmpty(), tipoNegocio
+                        direccion.trim(), ValidacionesChile.normalizarRut(rut).orEmpty(),
+                        tipoNegocio.takeIf { esNegocio }
                     )
                 }
             },
@@ -832,7 +824,6 @@ private fun FormularioRegistro(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Enlace para volver a Iniciar Sesión
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(bottom = 12.dp)
@@ -856,11 +847,6 @@ private fun FormularioRegistro(
     }
 }
 
-/**
- * =========================================================================
- * CAMPO DE TEXTO ESTÁNDAR PARA AUTENTICACIÓN MÓVIL
- * =========================================================================
- */
 @Composable
 internal fun AuthTextField(
     value: String,

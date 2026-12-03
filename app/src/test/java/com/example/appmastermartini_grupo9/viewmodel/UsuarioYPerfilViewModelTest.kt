@@ -8,7 +8,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Validaciones del formulario de registro local (UsuarioViewModel). */
 class UsuarioViewModelTest {
 
     private val viewModel = UsuarioViewModel()
@@ -63,7 +62,6 @@ class UsuarioViewModelTest {
     }
 }
 
-/** Foto de perfil (cámara / galería). */
 class PerfilViewModelTest {
 
     private val viewModel = PerfilViewModel()

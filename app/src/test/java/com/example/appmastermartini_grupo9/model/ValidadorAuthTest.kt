@@ -5,10 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Reglas del login y del registro (antes estaban dentro de LoginRegistroScreen). */
 class ValidadorAuthTest {
 
-    // ---------- Login ----------
 
     @Test
     fun `login valido no tiene errores`() {
@@ -58,7 +56,6 @@ class ValidadorAuthTest {
         assertEquals(setOf(ValidadorAuth.CORREO, ValidadorAuth.CLAVE), ValidadorAuth.validarLogin("", "").keys)
     }
 
-    // ---------- Registro ----------
 
     private fun registro(
         nombre: String = "Ana Pérez",
@@ -142,7 +139,6 @@ class ValidadorAuthTest {
         )
     }
 
-    // ---------- Recuperación de contraseña (M09) ----------
 
     @Test
     fun `recuperacion valida solo el correo`() {

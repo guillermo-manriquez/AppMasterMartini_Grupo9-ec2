@@ -6,13 +6,6 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
-/**
- * Configuración central de red.
- *
- * - 10.0.2.2 es la IP con la que el EMULADOR ve al "localhost" del PC.
- * - Si se usa un celular físico, cambiar HOST por la IP del PC (comando ipconfig),
- *   estando ambos en la misma red Wi-Fi.
- */
 object ApiConfig {
     const val HOST = "10.0.2.2"
     const val URL_MS_USUARIOS = "http://$HOST:8081/"
@@ -21,14 +14,8 @@ object ApiConfig {
     const val URL_API_EXTERNA = "https://www.themealdb.com/api/json/v1/1/"
 }
 
-/**
- * Crea una instancia de Retrofit por cada servidor.
- * Cada microservicio tiene su propia URL base, y la API externa la suya,
- * así el consumo de la API externa no interfiere con nuestros microservicios.
- */
 object RetrofitClient {
 
-    // Muestra en Logcat cada petición y respuesta HTTP (útil para depurar en la defensa)
     private val logging = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
     }
@@ -43,10 +30,9 @@ object RetrofitClient {
         Retrofit.Builder()
             .baseUrl(baseUrl)
             .client(okHttp)
-            .addConverterFactory(GsonConverterFactory.create()) // JSON <-> objetos Kotlin
+            .addConverterFactory(GsonConverterFactory.create())
             .build()
 
-    // "by lazy": se crean recién la primera vez que se usan
     val usuarioApi: UsuarioApiService by lazy {
         crearRetrofit(ApiConfig.URL_MS_USUARIOS).create(UsuarioApiService::class.java)
     }

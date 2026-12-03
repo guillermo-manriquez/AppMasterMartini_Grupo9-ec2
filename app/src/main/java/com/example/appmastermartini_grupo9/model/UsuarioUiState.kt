@@ -1,8 +1,5 @@
 package com.example.appmastermartini_grupo9.model
 
-/**
- * Modelo de datos que almacena posibles errores individuales de validación del formulario.
- */
 data class UsuarioErrores(
     val nombre: String? = null,
     val handle: String? = null,
@@ -13,9 +10,6 @@ data class UsuarioErrores(
     val telefono: String? = null
 )
 
-/**
- * Modelo principal que representa el estado del formulario de registro de usuario.
- */
 data class UsuarioUiState(
     val nombre: String = "",
     val handle: String = "",

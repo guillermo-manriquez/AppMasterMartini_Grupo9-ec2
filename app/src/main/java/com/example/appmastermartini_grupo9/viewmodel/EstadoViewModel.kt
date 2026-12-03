@@ -11,14 +11,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/**
- * ViewModel que extiende de AndroidViewModel para acceder al contexto y DataStore (Guía 12).
- * Gestiona la simulación de carga, alternancia de estado y mensajes animados.
- *
- * Recibe el EstadoDataStore por constructor para poder reemplazarlo por un mock en las pruebas (M15).
- * La app usa el constructor de un solo parámetro (Application), que es el que busca viewModel(),
- * así las pantallas no cambian.
- */
 class EstadoViewModel(
     application: Application,
     private val estadoDataStore: EstadoDataStore
@@ -26,23 +18,18 @@ class EstadoViewModel(
 
     constructor(application: Application) : this(application, EstadoDataStore(application))
 
-    // Estado que representa si está "activado" o no (null representa estado de carga)
     private val _activo = MutableStateFlow<Boolean?>(null)
     val activo: StateFlow<Boolean?> = _activo.asStateFlow()
 
-    // Estado para mostrar u ocultar el mensaje animado con AnimatedVisibility
     private val _mostrarMensaje = MutableStateFlow(false)
     val mostrarMensaje: StateFlow<Boolean> = _mostrarMensaje.asStateFlow()
 
-    // Estado reactivo de persistencia de sesión de usuario en DataStore
     private val _sesionIniciada = MutableStateFlow<Boolean?>(null)
     val sesionIniciada: StateFlow<Boolean?> = _sesionIniciada.asStateFlow()
 
-    // Estado reactivo de escala de tamaño de fuente (Accesibilidad Adultos Mayores)
     private val _escalaFuente = MutableStateFlow(1.0f)
     val escalaFuente: StateFlow<Float> = _escalaFuente.asStateFlow()
 
-    // Estado para saber si se debe mostrar la pantalla inicial de selección de tamaño de letra
     private val _onboardingFuenteMostrado = MutableStateFlow<Boolean?>(null)
     val onboardingFuenteMostrado: StateFlow<Boolean?> = _onboardingFuenteMostrado.asStateFlow()
 
@@ -51,7 +38,6 @@ class EstadoViewModel(
     val rolGuardado = estadoDataStore.obtenerRol()
 
     init {
-        // Al iniciar el ViewModel, cargamos el estado persistido desde DataStore
         cargarEstado()
         cargarSesion()
         cargarAccesibilidadFuente()
@@ -89,19 +75,14 @@ class EstadoViewModel(
 
     fun alternarEstado() {
         viewModelScope.launch {
-            // Alternamos el valor actual
             val nuevoValor = !(_activo.value ?: false)
 
-            // Guardamos persistentemente en DataStore
             estadoDataStore.guardarEstado(nuevoValor)
 
-            // Actualizamos el flujo reactivo
             _activo.value = nuevoValor
 
-            // Mostramos el mensaje visual animado
             _mostrarMensaje.value = true
 
-            // Ocultamos después de 2 segundos
             delay(2000)
             _mostrarMensaje.value = false
         }

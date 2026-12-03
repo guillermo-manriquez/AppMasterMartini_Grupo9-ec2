@@ -1,10 +1,5 @@
 package com.example.appmastermartini_grupo9.model
 
-/**
- * Texto de una lección dividido en bloques para dibujarlo con formato.
- * Formato que manda ms-cursos (una línea por bloque):
- *   "# Título de sección" · "- viñeta" · "1. paso numerado" · cualquier otra línea = párrafo.
- */
 sealed class BloqueLeccion {
     data class Titulo(val texto: String) : BloqueLeccion()
     data class Vineta(val texto: String) : BloqueLeccion()

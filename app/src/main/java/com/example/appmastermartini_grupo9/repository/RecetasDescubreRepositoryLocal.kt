@@ -5,10 +5,6 @@ import androidx.compose.ui.graphics.Color
 import com.example.appmastermartini_grupo9.R
 import com.example.appmastermartini_grupo9.model.RecetaOficial
 
-/**
- * Recetas iniciales de "Descubre", en memoria.
- * Implementación local de [RecetasDescubreRepository] (antes en MainViewModel.crearRecetasIniciales).
- */
 class RecetasDescubreRepositoryLocal : RecetasDescubreRepository {
 
     override fun obtenerRecetasIniciales(): List<RecetaOficial> {

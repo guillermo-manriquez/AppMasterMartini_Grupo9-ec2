@@ -15,11 +15,6 @@ import org.junit.Test
 import retrofit2.Response
 import java.io.IOException
 
-/**
- * Prueba RecetaRepositoryRemoto (implementación de RecetaRepository) SIN servidor real:
- * la interfaz de Retrofit (RecetaApiService) se reemplaza por un mock de MockK
- * que devuelve respuestas HTTP simuladas (200, 201, 204, 400, 404, sin conexión).
- */
 class RecetaRepositoryTest {
 
     private lateinit var api: RecetaApiService

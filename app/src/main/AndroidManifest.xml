@@ -2,9 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permisos para Cámara, Almacenamiento y Red -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Android 17+: acceso a la red local (microservicios en el PC / 10.0.2.2) -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature
@@ -22,7 +20,6 @@
         android:usesCleartextTraffic="true"
         android:theme="@style/Theme.AppMasterMartini_Grupo9">
 
-        <!-- FileProvider para compartir URIs temporales con la cámara (Guía 13) -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

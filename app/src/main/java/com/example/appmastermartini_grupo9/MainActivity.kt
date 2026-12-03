@@ -67,17 +67,8 @@ import com.example.appmastermartini_grupo9.viewmodel.UsuarioViewModel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 
-/**
- * Actividad Principal Master Martini Chile — Arquitectura UX/UI Unificada.
- */
 class MainActivity : ComponentActivity() {
 
-    /**
-     * Android 17 (API 37) bloquea por defecto las conexiones a la red local
-     * (10.0.2.2 del emulador o la IP del PC), que es donde corren nuestros microservicios.
-     * Hay que pedir el permiso ACCESS_LOCAL_NETWORK en tiempo de ejecución.
-     * En versiones anteriores de Android no hace falta.
-     */
     private val permisoRedLocal = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { concedido ->
@@ -113,17 +104,14 @@ class MainActivity : ComponentActivity() {
         pedirPermisoRedLocal()
         setContent {
             val mainViewModel: MainViewModel = viewModel()
-            // Estado local compartido entre pantallas: una sola instancia en la Activity (M06)
             val recetasViewModel: RecetasDescubreViewModel = viewModel()
             val coleccionesViewModel: ColeccionesViewModel = viewModel()
             val comunidadViewModel: ComunidadViewModel = viewModel()
             val configuracionViewModel: ConfiguracionViewModel = viewModel()
-            // Cursos: una sola instancia en la Activity para que el progreso no se pierda al cambiar de pantalla
             val cursosViewModel: CursosViewModel = viewModel()
             val usuarioViewModel: UsuarioViewModel = viewModel()
             val estadoViewModel: EstadoViewModel = viewModel()
             val perfilViewModel: PerfilViewModel = viewModel()
-            // ViewModels conectados a red (microservicios + API externa), compartidos entre pantallas
             val authViewModel: AuthViewModel = viewModel()
             val recetasRemotasViewModel: RecetasRemotasViewModel = viewModel()
             val postresViewModel: PostresViewModel = viewModel()
@@ -135,16 +123,12 @@ class MainActivity : ComponentActivity() {
             val sesionIniciadaDataStore by estadoViewModel.sesionIniciada.collectAsState()
             val usarModoOscuro = modoOscuroDataStore ?: isSystemInDarkTheme()
 
-            // Estados de accesibilidad para adultos mayores (Tamaño de fuente global)
             val escalaFuente by estadoViewModel.escalaFuente.collectAsState()
             val onboardingFuenteMostrado by estadoViewModel.onboardingFuenteMostrado.collectAsState()
 
-            // Si hay sesión persistida previamente en DataStore, sincronizamos los datos del usuario en MainViewModel
             LaunchedEffect(sesionIniciadaDataStore) {
                 if (sesionIniciadaDataStore == true) {
-                    // Recuperamos también el id del usuario en ms-usuarios
                     mainViewModel.establecerUsuarioRemoto(estadoViewModel.usuarioIdGuardado.first())
-                    // Rol guardado en el login (M08); una sesión guardada antes de M08 no lo tiene -> CLIENTE
                     val rolGuardado = Rol.desdeTexto(estadoViewModel.rolGuardado.first())
                     estadoViewModel.usuarioGuardado.collectLatest { (nombre, correo, handle) ->
                         if (nombre.isNotBlank() && correo.isNotBlank()) {
@@ -154,7 +138,6 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // Al cambiar la sesión se recalcula qué recetas y publicaciones son "propias" del usuario
             LaunchedEffect(propietarioContenido) {
                 propietarioContenido?.let { nombre ->
                     recetasViewModel.sincronizarConUsuario(nombre)
@@ -162,12 +145,9 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // Cursos: el progreso se guarda en ms-cursos con el id del usuario (DataStore -> usuarioIdRemoto).
-            // Al iniciar o cerrar sesión cambia el id y CursosViewModel recarga (o limpia) las inscripciones.
             LaunchedEffect(usuarioIdRemoto) {
                 cursosViewModel.establecerUsuario(usuarioIdRemoto)
             }
-            // El nombre de la sesión es el que se imprime en los certificados (M14)
             LaunchedEffect(nombreSesion) {
                 cursosViewModel.establecerNombre(nombreSesion)
             }
@@ -226,14 +206,9 @@ class MainActivity : ComponentActivity() {
                         enterTransition = { fadeIn(animationSpec = tween(200)) },
                         exitTransition = { fadeOut(animationSpec = tween(180)) }
                     ) {
-                        // 0. Splash Screen minimalista
                         composable(route = Screen.Splash.route) {
                             SplashScreen(
                                 onSplashFinished = {
-                                    // Flujo de inicio accesible:
-                                    // 1. Si no ha configurado tamaño de letra -> Pantalla de Accesibilidad
-                                    // 2. Si ya lo configuró y hay sesión -> Home
-                                    // 3. De lo contrario -> Login
                                     val destino = when {
                                         onboardingFuenteMostrado != true -> Screen.FontOnboarding.route
                                         sesionIniciadaDataStore == true -> Screen.Home.route
@@ -247,7 +222,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // 0.B Onboarding de Accesibilidad para Adultos Mayores
                         composable(route = Screen.FontOnboarding.route) {
                             FontSizeOnboardingScreen(
                                 escalaActual = escalaFuente,
@@ -278,7 +252,6 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         }
-                        // Inicio y catálogo de recetas
                         composable(route = Screen.Home.route) {
                             HomeScreen(
                                 viewModel = mainViewModel,
@@ -296,7 +269,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // 2. B · PRODUCTOS ("Productos")
                         composable(route = Screen.Profile.route) {
                             ProfileScreen(
                                 navController = navController,
@@ -305,7 +277,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // 3. ACCIÓN CENTRAL "+" ("Crear receta")
                         composable(route = Screen.CrearReceta.route) {
                             CrearRecetaScreen(
                                 viewModel = mainViewModel,
@@ -314,12 +285,10 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // 4. C · CURSOS ("Aprende")
                         composable(route = Screen.Cursos.route) {
                             CursosScreen(mainViewModel = mainViewModel, cursosViewModel = cursosViewModel)
                         }
 
-                        // Perfil del usuario
                         composable(route = Screen.CamaraFoto.route) {
                             PerfilFotoScreen(
                                 viewModel = perfilViewModel,
@@ -333,7 +302,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // 7. DETALLE DE RECETA OFICIAL
                         composable(
                             route = Screen.RecetaDetalle.ROUTE_PATTERN,
                             arguments = listOf(navArgument("recetaId") { type = NavType.IntType })
@@ -350,7 +318,6 @@ class MainActivity : ComponentActivity() {
                         }
 
 
-                        // 9. PERFIL PÚBLICO DE CREADOR (DON SACO ROTO)
                         composable(
                             route = Screen.PerfilCreador.ROUTE_PATTERN,
                             arguments = listOf(navArgument("autorNombre") { type = NavType.StringType })
@@ -370,7 +337,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // 10. Autenticación y rutas complementarias
                         composable(route = Screen.Login.route) {
                             LoginRegistroScreen(
                                 navController = navController,
@@ -403,7 +369,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // EP4 · Recetario conectado al microservicio ms-recetas (CRUD)
                         composable(route = Screen.RecetarioNube.route) {
                             RecetarioNubeScreen(
                                 viewModel = recetasRemotasViewModel,
@@ -422,7 +387,6 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        // EP4 · API externa TheMealDB
                         composable(route = Screen.PostresMundo.route) {
                             PostresMundoScreen(
                                 viewModel = postresViewModel,

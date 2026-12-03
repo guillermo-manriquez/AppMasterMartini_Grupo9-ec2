@@ -1,16 +1,11 @@
 package com.example.appmastermartini_grupo9.ui.utils
 
-/**
- * Validaciones de datos chilenos usadas en el registro.
- * Están fuera de la pantalla para poder probarlas con pruebas unitarias.
- */
 object ValidacionesChile {
 
     private val formatoTelefono = Regex("[+]?[0-9 ()-]+")
     private val numeroChileno = Regex("[2-9][0-9]{8}")
     private val formatoRut = Regex("(?:[0-9]{1,8}|[0-9]{1,3}(?:\\.[0-9]{3}){1,2})-?[0-9K]")
 
-    /** Devuelve el teléfono como "+56XXXXXXXXX" o null si no es un número chileno válido. */
     fun normalizarTelefono(telefono: String): String? {
         val entrada = telefono.trim()
         if (!formatoTelefono.matches(entrada)) return null
@@ -23,7 +18,6 @@ object ValidacionesChile {
         return if (numeroChileno.matches(nacional)) "+56$nacional" else null
     }
 
-    /** Valida el dígito verificador (módulo 11) y devuelve "12345678-5", o null si es inválido. */
     fun normalizarRut(rut: String): String? {
         val entrada = rut.trim().uppercase()
         if (!formatoRut.matches(entrada)) return null
@@ -41,7 +35,6 @@ object ValidacionesChile {
         return if (compacto.last() == verificador) "$cuerpo-$verificador" else null
     }
 
-    /** Correo con formato básico usuario@dominio.ext (sin depender de android.util.Patterns). */
     fun esCorreoValido(correo: String): Boolean =
         Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$").matches(correo.trim())
 }

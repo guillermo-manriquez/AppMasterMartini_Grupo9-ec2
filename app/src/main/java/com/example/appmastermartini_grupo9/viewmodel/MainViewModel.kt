@@ -16,15 +16,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/**
- * ViewModel transversal de la app (una instancia en MainActivity):
- * - Navegación: eventos que MainActivity traduce al NavController.
- * - Sesión y cuenta local del usuario (la usan casi todas las pantallas).
- * - Catálogo de productos y producto destacado.
- *
- * Cada funcionalidad tiene su propio ViewModel: [RecetasDescubreViewModel], [ColeccionesViewModel],
- * [ComunidadViewModel], [ConfiguracionViewModel] y [CursosViewModel].
- */
 class MainViewModel(
     productRepository: ProductRepository = ProductRepositoryLocal()
 ) : ViewModel() {
@@ -34,9 +25,6 @@ class MainViewModel(
 
     val catalogoProductos: List<ProductItem> = productRepository.getFeaturedProducts()
 
-    // =========================================================================
-    // SESIÓN DE USUARIO
-    // =========================================================================
     private val _sesionActiva = MutableStateFlow(false)
     val sesionActiva: StateFlow<Boolean> = _sesionActiva.asStateFlow()
 
@@ -52,38 +40,24 @@ class MainViewModel(
     private val _telefonoUsuario = MutableStateFlow("")
     val telefonoUsuario: StateFlow<String> = _telefonoUsuario.asStateFlow()
 
-    // Especialidad o tipo de negocio que se muestra junto al nombre (texto libre, no da permisos)
     private val _especialidadUsuario = MutableStateFlow("Cuenta sin iniciar")
     val especialidadUsuario: StateFlow<String> = _especialidadUsuario.asStateFlow()
 
-    // Rol de la cuenta: decide qué acciones ve el usuario (ver model/Rol). Sin sesión siempre es INVITADO.
     private val _rol = MutableStateFlow(Rol.INVITADO)
     val rol: StateFlow<Rol> = _rol.asStateFlow()
 
-    // Id del usuario en el microservicio ms-usuarios (null = invitado / sin cuenta en servidor)
     private val _usuarioIdRemoto = MutableStateFlow<Long?>(null)
     val usuarioIdRemoto: StateFlow<Long?> = _usuarioIdRemoto.asStateFlow()
 
-    /**
-     * Nombre con el que se marcan las recetas y publicaciones propias ("" = ninguna; null = aún no se sabe).
-     * MainActivity lo observa y llama a `sincronizarConUsuario` de Recetas y Comunidad.
-     */
     private val _propietarioContenido = MutableStateFlow<String?>(null)
     val propietarioContenido: StateFlow<String?> = _propietarioContenido.asStateFlow()
 
-    // =========================================================================
-    // PRODUCTO DESTACADO Y MODO INICIAL DE "+"
-    // =========================================================================
     private val _productoDestacadoId = MutableStateFlow<String?>(null)
     val productoDestacadoId: StateFlow<String?> = _productoDestacadoId.asStateFlow()
 
-    // Modo inicial opcional al tocar "+" (null = mostrar selector, "receta" = ir a receta, "foro" = ir a consulta/post)
     private val _modoCreacionInicial = MutableStateFlow<String?>(null)
     val modoCreacionInicial: StateFlow<String?> = _modoCreacionInicial.asStateFlow()
 
-    // =========================================================================
-    // NAVEGACIÓN
-    // =========================================================================
     fun navigateTo(screen: Screen) {
         if (screen == Screen.CrearReceta) {
             _modoCreacionInicial.value = null
@@ -133,17 +107,10 @@ class MainViewModel(
         viewModelScope.launch { _navigationEvents.emit(evento) }
     }
 
-    // =========================================================================
-    // SESIÓN Y CUENTA LOCAL
-    // =========================================================================
     fun establecerUsuarioRemoto(id: Long?) {
         _usuarioIdRemoto.value = id
     }
 
-    /**
-     * Inicia sesión con los datos de la cuenta. [rol] viene de ms-usuarios (o de DataStore al reabrir);
-     * una sesión iniciada nunca queda como INVITADO.
-     */
     fun iniciarSesionConDatos(
         nombre: String,
         correo: String,
@@ -178,7 +145,7 @@ class MainViewModel(
         _telefonoUsuario.value = telefono.trim()
         _handleUsuario.value = handleDesde(handle, nombreLimpio)
         _especialidadUsuario.value = especialidad.trim()
-        _rol.value = Rol.CLIENTE // el servidor siempre registra CLIENTE (M07)
+        _rol.value = Rol.CLIENTE
         _sesionActiva.value = true
         _propietarioContenido.value = nombreLimpio
     }

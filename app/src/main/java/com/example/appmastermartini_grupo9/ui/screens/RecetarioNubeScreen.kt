@@ -64,13 +64,6 @@ import com.example.appmastermartini_grupo9.model.OpcionesReceta
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.viewmodel.RecetasRemotasViewModel
 
-/**
- * =========================================================================
- * RECETARIO MARTINI — recetas guardadas en el microservicio ms-recetas.
- * Lista (GET), filtro por categoría (GET ?categoria=), eliminar (DELETE).
- * Crear (POST) y editar (PUT) se hacen en RecetaFormScreen.
- * =========================================================================
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecetarioNubeScreen(
@@ -83,10 +76,8 @@ fun RecetarioNubeScreen(
     val snackbar = remember { SnackbarHostState() }
     var recetaAEliminar by remember { mutableStateOf<RecetaDto?>(null) }
 
-    // Al abrir la pantalla pedimos las recetas al microservicio
     LaunchedEffect(Unit) { viewModel.cargarRecetas() }
 
-    // Mensajes cortos del ViewModel ("Receta eliminada", errores, etc.)
     LaunchedEffect(estado.mensaje) {
         estado.mensaje?.let {
             snackbar.showSnackbar(it)
@@ -137,7 +128,6 @@ fun RecetarioNubeScreen(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
 
-            // Filtro por categoría -> GET /api/recetas?categoria=...
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -194,7 +184,6 @@ fun RecetarioNubeScreen(
         }
     }
 
-    // Confirmación antes de borrar -> DELETE /api/recetas/{id}
     recetaAEliminar?.let { receta ->
         AlertDialog(
             onDismissRequest = { recetaAEliminar = null },
