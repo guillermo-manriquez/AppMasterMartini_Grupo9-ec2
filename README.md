@@ -265,7 +265,7 @@ Guarda el catálogo de cursos (7 cursos en 2–3 módulos cada uno, 38 lecciones
 
 ## 🔐 APK Firmado
 
-* **APK de prueba:** [`apk/MasterMartini-debug.apk`](apk/MasterMartini-debug.apk). El APK de release se genera con la configuración de firma que se describe abajo.
+* **APK:** [`apk/MasterMartini-v2.0-release-firmado.apk`](apk/MasterMartini-v2.0-release-firmado.apk)
 * **Llave:** `keystore/mastermartini-release.jks` · alias `mastermartini` · RSA 2048 · validez 10.000 días. **No está en este repositorio** (es público): se entrega aparte con la evaluación. Para compilar el release, copiarla en `keystore/` (el `.gitignore` excluye los `.jks`).
 * **Configuración:** `signingConfigs { release { ... } }` en [`app/build.gradle.kts`](app/build.gradle.kts)
 
@@ -281,7 +281,7 @@ Guarda el catálogo de cursos (7 cursos en 2–3 módulos cada uno, 38 lecciones
 3. Compilar (con la llave copiada en `keystore/`): `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk` (R8 desactivado: la optimización parcial rompía clases de Kotlin; `keepRules/rules.keep` queda listo por si se activa).
 4. Verificar la firma:
    ```
-   apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
+   apksigner verify --print-certs apk/MasterMartini-v2.0-release-firmado.apk
    Verifies
    Verified using v2 scheme (APK Signature Scheme v2): true
    Signer #1 certificate DN: CN=Grupo 9 Master Martini, OU=DSY1105, O=Duoc UC, L=Santiago, ST=RM, C=CL
