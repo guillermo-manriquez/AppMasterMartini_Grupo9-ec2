@@ -7,6 +7,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -89,6 +91,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import com.example.appmastermartini_grupo9.model.Rol
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -125,6 +128,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.LaunchedEffect
 import coil.compose.AsyncImage
 import com.example.appmastermartini_grupo9.R
 import com.example.appmastermartini_grupo9.navigation.Screen
@@ -137,8 +141,14 @@ import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenContainer
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenDark
 import com.example.appmastermartini_grupo9.ui.theme.MartiniKhaki
+import com.example.appmastermartini_grupo9.viewmodel.AuthViewModel
+import com.example.appmastermartini_grupo9.viewmodel.CursosViewModel
 import com.example.appmastermartini_grupo9.viewmodel.EstadoViewModel
+import com.example.appmastermartini_grupo9.viewmodel.ColeccionesViewModel
+import com.example.appmastermartini_grupo9.viewmodel.ComunidadViewModel
+import com.example.appmastermartini_grupo9.viewmodel.ConfiguracionViewModel
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
+import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
 import com.example.appmastermartini_grupo9.viewmodel.PerfilViewModel
 import java.io.File
 import kotlin.math.roundToInt
@@ -204,7 +214,12 @@ private data class CarpetaVistaUi(
 fun PerfilFotoScreen(
     viewModel: PerfilViewModel = viewModel(),
     mainViewModel: MainViewModel = viewModel(),
-    estadoViewModel: EstadoViewModel = viewModel()
+    recetasViewModel: RecetasDescubreViewModel = viewModel(),
+    coleccionesViewModel: ColeccionesViewModel = viewModel(),
+    comunidadViewModel: ComunidadViewModel = viewModel(),
+    configuracionViewModel: ConfiguracionViewModel = viewModel(),
+    estadoViewModel: EstadoViewModel = viewModel(),
+    cursosViewModel: CursosViewModel = viewModel()
 ) {
     val imagenUri by viewModel.imagenUri.collectAsState()
     val modoOscuroActivo by estadoViewModel.activo.collectAsState()
@@ -213,13 +228,23 @@ fun PerfilFotoScreen(
     val sesionActiva by mainViewModel.sesionActiva.collectAsState()
     val nombreUsuario by mainViewModel.nombreUsuario.collectAsState()
     val correoUsuario by mainViewModel.correoUsuario.collectAsState()
-    val rolUsuario by mainViewModel.rolUsuario.collectAsState()
+    val rol by mainViewModel.rol.collectAsState()
 
-    val todasLasRecetas by mainViewModel.recetasOficiales.collectAsState()
-    val recetasGuardadasIds by mainViewModel.recetasGuardadasIds.collectAsState()
-    val carpetasUsuario by mainViewModel.carpetasUsuario.collectAsState()
-    val cursos by mainViewModel.cursos.collectAsState()
-    val publicaciones by mainViewModel.publicacionesComunidad.collectAsState()
+    val todasLasRecetas = recetasViewModel.uiState.collectAsState().value.recetas
+    val estadoColecciones by coleccionesViewModel.uiState.collectAsState()
+    val recetasGuardadasIds = estadoColecciones.recetasGuardadasIds
+    val carpetasUsuario = estadoColecciones.carpetas
+    val publicaciones = comunidadViewModel.uiState.collectAsState().value.publicaciones
+    // Eliminar una receta propia también la saca de guardadas y de las carpetas
+    val eliminarMiReceta: (Int) -> Unit = { recetaId ->
+        recetasViewModel.eliminarMiReceta(recetaId)
+        coleccionesViewModel.olvidarReceta(recetaId)
+    }
+    val estadoCursos by cursosViewModel.uiState.collectAsState()
+    // Al abrir el perfil se refrescan los certificados (pudo terminar un curso en otro dispositivo)
+    LaunchedEffect(sesionActiva, estadoCursos.usuarioId) {
+        if (sesionActiva && estadoCursos.usuarioId != null) cursosViewModel.cargarCertificados()
+    }
 
     val context = LocalContext.current
     var tempCameraUri by remember { mutableStateOf<Uri?>(null) }
@@ -303,9 +328,9 @@ fun PerfilFotoScreen(
             onOpen = { mainViewModel.navigateTo(Screen.RecetaDetalle(rec.id)) },
             onRemoveOrUnbookmark = {
                 if (rec.esPropiaUsuario) {
-                    mainViewModel.eliminarMiReceta(rec.id)
+                    eliminarMiReceta(rec.id)
                 } else {
-                    mainViewModel.toggleGuardarReceta(rec.id)
+                    coleccionesViewModel.toggleGuardarReceta(rec.id)
                 }
             }
         )
@@ -322,7 +347,7 @@ fun PerfilFotoScreen(
             imagenRes = rec.imagenRes,
             imagenUri = rec.imagenUri,
             onOpen = { mainViewModel.navigateTo(Screen.RecetaDetalle(rec.id)) },
-            onRemoveOrUnbookmark = { mainViewModel.eliminarMiReceta(rec.id) }
+            onRemoveOrUnbookmark = { eliminarMiReceta(rec.id) }
         )
     }
 
@@ -336,7 +361,7 @@ fun PerfilFotoScreen(
             imagenRes = rec.imagenRes,
             imagenUri = rec.imagenUri,
             onOpen = { mainViewModel.navigateTo(Screen.RecetaDetalle(rec.id)) },
-            onRemoveOrUnbookmark = { mainViewModel.toggleGuardarReceta(rec.id) }
+            onRemoveOrUnbookmark = { coleccionesViewModel.toggleGuardarReceta(rec.id) }
         )
     }
 
@@ -460,7 +485,7 @@ fun PerfilFotoScreen(
                         if (nombreNueva.trim().isEmpty()) {
                             errorNombre = true
                         } else {
-                            mainViewModel.crearCarpeta(
+                            coleccionesViewModel.crearCarpeta(
                                 nombre = nombreNueva,
                                 esPrivada = esPrivadaNueva,
                                 esGrupo = false,
@@ -584,6 +609,9 @@ fun PerfilFotoScreen(
     if (mostrarConfiguracion) {
         ConfiguracionUsuarioScreen(
             mainViewModel = mainViewModel,
+            recetasViewModel = recetasViewModel,
+            coleccionesViewModel = coleccionesViewModel,
+            configuracionViewModel = configuracionViewModel,
             imagenUri = imagenUri,
             onVerPerfil = { mostrarConfiguracion = false },
             modoOscuroActivo = modoOscuroActivo == true,
@@ -696,7 +724,7 @@ fun PerfilFotoScreen(
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(10.dp))
                                         .clickable {
-                                            mainViewModel.toggleRecetaEnCarpeta(carpetaActual.id, rec.id)
+                                            coleccionesViewModel.toggleRecetaEnCarpeta(carpetaActual.id, rec.id)
                                         }
                                         .padding(6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -760,7 +788,7 @@ fun PerfilFotoScreen(
                     imagenUri = rec.imagenUri,
                     onOpen = { mainViewModel.navigateTo(Screen.RecetaDetalle(rec.id)) },
                     onRemoveOrUnbookmark = {
-                        mainViewModel.toggleRecetaEnCarpeta(carpetaActual.id, rec.id)
+                        coleccionesViewModel.toggleRecetaEnCarpeta(carpetaActual.id, rec.id)
                     }
                 )
             }
@@ -827,7 +855,7 @@ fun PerfilFotoScreen(
                             }
                             IconButton(
                                 onClick = {
-                                    mainViewModel.eliminarCarpeta(carpetaActual.id)
+                                    coleccionesViewModel.eliminarCarpeta(carpetaActual.id)
                                     carpetaAbiertaId = -1
                                 }
                             ) {
@@ -1015,6 +1043,7 @@ fun PerfilFotoScreen(
                         ),
                         color = Color.White
                     )
+                    InsigniaRol(rol = rol)
 
                     // Fila de botones de acción
                     Row(
@@ -1081,7 +1110,21 @@ fun PerfilFotoScreen(
                 }
             }
 
-            // 2. SECCIÃ“N DE RECETAS EN FORMATO PINES DE PINTEREST
+            // 2. MIS CERTIFICADOS (M14): solo con sesión, porque los cursos requieren cuenta
+            if (sesionActiva) {
+                SeccionMisCertificados(
+                    certificados = estadoCursos.certificados,
+                    cargando = estadoCursos.cargandoCertificados,
+                    error = estadoCursos.errorCertificados,
+                    onReintentar = { cursosViewModel.cargarCertificados() },
+                    onIrACursos = { mainViewModel.navigateTo(Screen.Cursos) },
+                    modifier = Modifier
+                        .padding(horizontal = 14.dp)
+                        .padding(top = 16.dp)
+                )
+            }
+
+            // 3. SECCIÃ“N DE RECETAS EN FORMATO PINES DE PINTEREST
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1542,6 +1585,9 @@ private fun EmptyPinterestBoardState(
 @Composable
 private fun ConfiguracionUsuarioScreen(
     mainViewModel: MainViewModel,
+    recetasViewModel: RecetasDescubreViewModel,
+    coleccionesViewModel: ColeccionesViewModel,
+    configuracionViewModel: ConfiguracionViewModel,
     imagenUri: Uri?,
     onVerPerfil: () -> Unit,
     modoOscuroActivo: Boolean,
@@ -1558,24 +1604,41 @@ private fun ConfiguracionUsuarioScreen(
     val handleUsuario by mainViewModel.handleUsuario.collectAsState()
     val correoUsuario by mainViewModel.correoUsuario.collectAsState()
     val telefonoUsuario by mainViewModel.telefonoUsuario.collectAsState()
-    val rolUsuario by mainViewModel.rolUsuario.collectAsState()
+    val especialidadUsuario by mainViewModel.especialidadUsuario.collectAsState()
+    val rol by mainViewModel.rol.collectAsState()
 
-    val notifPushGeneral by mainViewModel.notifPushGeneral.collectAsState()
-    val notifRecetasYCursos by mainViewModel.notifRecetasYCursos.collectAsState()
-    val notifCatalogoProductos by mainViewModel.notifCatalogoProductos.collectAsState()
-    val boletinCorreo by mainViewModel.boletinCorreo.collectAsState()
+    // Cuenta en el microservicio ms-usuarios (PUT / DELETE)
+    // Usamos la instancia de la Activity: así la petición no se cancela al cambiar de pantalla
+    val authViewModel: AuthViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
+    // Misma instancia de CursosViewModel que crea MainActivity (al eliminar la cuenta se cancela la membresía Pro)
+    val cursosViewModel: CursosViewModel = viewModel(viewModelStoreOwner = LocalActivity.current as ComponentActivity)
+    val authState by authViewModel.uiState.collectAsState()
+    val usuarioIdRemoto by mainViewModel.usuarioIdRemoto.collectAsState()
+    LaunchedEffect(authState.mensaje) {
+        authState.mensaje?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            authViewModel.mensajeMostrado()
+        }
+    }
 
-    val perfilPublicoComunidad by mainViewModel.perfilPublicoComunidad.collectAsState()
-    val altaCalidadSoloWifi by mainViewModel.altaCalidadSoloWifi.collectAsState()
+    val preferencias by configuracionViewModel.uiState.collectAsState()
+    val notifPushGeneral = preferencias.notifPushGeneral
+    val notifRecetasYCursos = preferencias.notifRecetasYCursos
+    val notifCatalogoProductos = preferencias.notifCatalogoProductos
+    val boletinCorreo = preferencias.boletinCorreo
 
-    val todasLasRecetas by mainViewModel.recetasOficiales.collectAsState()
-    val recetasGuardadasIds by mainViewModel.recetasGuardadasIds.collectAsState()
-    val carpetasUsuario by mainViewModel.carpetasUsuario.collectAsState()
+    val perfilPublicoComunidad = preferencias.perfilPublicoComunidad
+    val altaCalidadSoloWifi = preferencias.altaCalidadSoloWifi
+
+    val todasLasRecetas = recetasViewModel.uiState.collectAsState().value.recetas
+    val estadoColecciones by coleccionesViewModel.uiState.collectAsState()
+    val recetasGuardadasIds = estadoColecciones.recetasGuardadasIds
+    val carpetasUsuario = estadoColecciones.carpetas
 
     var editNombre by remember(nombreUsuario) { mutableStateOf(nombreUsuario) }
     var editCorreo by remember(correoUsuario) { mutableStateOf(correoUsuario) }
     var editTelefono by remember(telefonoUsuario) { mutableStateOf(telefonoUsuario) }
-    var editRol by remember(rolUsuario) { mutableStateOf(rolUsuario) }
+    var editEspecialidad by remember(especialidadUsuario) { mutableStateOf(especialidadUsuario) }
 
     var tamanoCacheBytes by remember { mutableStateOf(calcularBytesDirectorio(context.cacheDir)) }
 
@@ -1591,6 +1654,7 @@ private fun ConfiguracionUsuarioScreen(
     var mostrarDialogoCerrarSesion by remember { mutableStateOf(false) }
     var mostrarDialogoEliminarCuenta by remember { mutableStateOf(false) }
     var mostrarDialogoPassword by remember { mutableStateOf(false) }
+    var mostrarPanelRoles by remember { mutableStateOf(false) }
 
     // Diálogo: Gestión de la cuenta (Datos personales y suscripción)
     if (mostrarDialogoGestionCuenta) {
@@ -1636,8 +1700,8 @@ private fun ConfiguracionUsuarioScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
-                        value = editRol,
-                        onValueChange = { editRol = it },
+                        value = editEspecialidad,
+                        onValueChange = { editEspecialidad = it },
                         label = { Text("Especialidad / Ciudad") },
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
@@ -1652,10 +1716,13 @@ private fun ConfiguracionUsuarioScreen(
                             nombre = editNombre,
                             correo = editCorreo,
                             telefono = editTelefono,
-                            especialidad = editRol
+                            especialidad = editEspecialidad
                         )
+                        // PUT /api/usuarios/{id}: también se actualiza en la base de datos del servidor
+                        usuarioIdRemoto?.let { id ->
+                            authViewModel.actualizarCuenta(id, editNombre, editCorreo, editTelefono, editEspecialidad)
+                        } ?: Toast.makeText(context, "Datos de cuenta actualizados", Toast.LENGTH_SHORT).show()
                         mostrarDialogoGestionCuenta = false
-                        Toast.makeText(context, "Datos de cuenta actualizados", Toast.LENGTH_SHORT).show()
                     },
                     shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(containerColor = MartiniGreen)
@@ -1691,7 +1758,7 @@ private fun ConfiguracionUsuarioScreen(
                         titulo = "Perfil público",
                         subtitulo = "Muestra tus recetas a otros usuarios de la app.",
                         checked = perfilPublicoComunidad,
-                        onCheckedChange = { mainViewModel.togglePerfilPublicoComunidad() }
+                        onCheckedChange = { configuracionViewModel.togglePerfilPublicoComunidad() }
                     )
                 }
             },
@@ -1726,7 +1793,7 @@ private fun ConfiguracionUsuarioScreen(
                         titulo = "Notificaciones Push",
                         subtitulo = "Alertas generales en el dispositivo",
                         checked = notifPushGeneral,
-                        onCheckedChange = { mainViewModel.toggleNotifPushGeneral() }
+                        onCheckedChange = { configuracionViewModel.toggleNotifPushGeneral() }
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
                     SettingsSwitchRow(
@@ -1734,21 +1801,21 @@ private fun ConfiguracionUsuarioScreen(
                         subtitulo = "Nuevas fórmulas oficiales ✓ Martini y clases",
                         checked = notifPushGeneral && notifRecetasYCursos,
                         enabled = notifPushGeneral,
-                        onCheckedChange = { mainViewModel.toggleNotifRecetasYCursos() }
+                        onCheckedChange = { configuracionViewModel.toggleNotifRecetasYCursos() }
                     )
                     SettingsSwitchRow(
                         titulo = "Catálogo profesional",
                         subtitulo = "Lanzamientos de Ariba, Caravella y Decor Up",
                         checked = notifPushGeneral && notifCatalogoProductos,
                         enabled = notifPushGeneral,
-                        onCheckedChange = { mainViewModel.toggleNotifCatalogoProductos() }
+                        onCheckedChange = { configuracionViewModel.toggleNotifCatalogoProductos() }
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
                     SettingsSwitchRow(
                         titulo = "Boletín por correo",
                         subtitulo = "Resumen técnico mensual y recetarios descargables",
                         checked = boletinCorreo,
-                        onCheckedChange = { mainViewModel.toggleBoletinCorreo() }
+                        onCheckedChange = { configuracionViewModel.toggleBoletinCorreo() }
                     )
                 }
             },
@@ -1877,7 +1944,7 @@ private fun ConfiguracionUsuarioScreen(
                         titulo = "Videos en HD solo con Wi-Fi",
                         subtitulo = "Ahorra datos móviles al ver clases de Martini Academy",
                         checked = altaCalidadSoloWifi,
-                        onCheckedChange = { mainViewModel.toggleAltaCalidadSoloWifi() }
+                        onCheckedChange = { configuracionViewModel.toggleAltaCalidadSoloWifi() }
                     )
                 }
             },
@@ -1974,6 +2041,15 @@ private fun ConfiguracionUsuarioScreen(
     }
 
     // Diálogo: Cambiar contraseña
+    // Panel de administración (M08): solo se puede abrir si el rol cambia roles
+    if (mostrarPanelRoles && rol.puedeCambiarRoles) {
+        AdministracionRolesDialogo(
+            usuarioIdActual = usuarioIdRemoto,
+            rolActual = rol,
+            onCerrar = { mostrarPanelRoles = false }
+        )
+    }
+
     if (mostrarDialogoPassword) {
         var passActual by remember { mutableStateOf("") }
         var passNueva by remember { mutableStateOf("") }
@@ -2120,7 +2196,10 @@ private fun ConfiguracionUsuarioScreen(
             confirmButton = {
                 Button(
                     onClick = {
+                        // DELETE /api/usuarios/{id}: borra el perfil en la base de datos del servidor
+                        usuarioIdRemoto?.let { id -> authViewModel.eliminarCuenta(id) }
                         mainViewModel.eliminarCuentaUsuario()
+                        cursosViewModel.cancelarSuscripcionPro()
                         onCerrarSesion()
                         mostrarDialogoEliminarCuenta = false
                         Toast.makeText(context, "Cuenta eliminada y sesión cerrada", Toast.LENGTH_SHORT).show()
@@ -2302,6 +2381,7 @@ private fun ConfiguracionUsuarioScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                             )
+                            InsigniaRol(rol = rol)
                         }
                     }
 
@@ -2362,6 +2442,20 @@ private fun ConfiguracionUsuarioScreen(
                 subtitulo = "Caché temporal y ahorro de datos móviles",
                 onClick = { mostrarDialogoAlmacenamiento = true }
             )
+
+            // =================================================================
+            // ADMINISTRACIÓN (solo ADMIN, Rol.puedeCambiarRoles)
+            // =================================================================
+            if (rol.puedeCambiarRoles) {
+                PinterestSectionHeader("Administración")
+
+                PinterestSettingsItem(
+                    titulo = "Gestionar roles",
+                    subtitulo = if (usuarioIdRemoto != null) "Cambia el rol de las cuentas de Master Martini"
+                    else "Requiere iniciar sesión con el servidor",
+                    onClick = { mostrarPanelRoles = true }
+                )
+            }
 
             // =================================================================
             // SECCIÓN 2: INICIO DE SESIÓN Y SEGURIDAD
@@ -2444,6 +2538,23 @@ private fun ConfiguracionUsuarioScreen(
             Spacer(modifier = Modifier.height(20.dp))
         }
 
+    }
+}
+
+/** Rol de la cuenta (M08): Invitado, Cliente, Chef o Administrador. */
+@Composable
+private fun InsigniaRol(rol: Rol) {
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = if (rol == Rol.INVITADO) MaterialTheme.colorScheme.surfaceVariant else MartiniGreen,
+        modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
+    ) {
+        Text(
+            text = rol.etiqueta,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+            color = if (rol == Rol.INVITADO) MaterialTheme.colorScheme.onSurfaceVariant else Color.White,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+        )
     }
 }
 

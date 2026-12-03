@@ -29,7 +29,9 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
@@ -37,6 +39,7 @@ import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -46,6 +49,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -75,7 +79,10 @@ import com.example.appmastermartini_grupo9.ui.theme.MartiniDarkKhaki
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenContainer
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenDark
+import com.example.appmastermartini_grupo9.viewmodel.ColeccionesViewModel
+import com.example.appmastermartini_grupo9.viewmodel.ComunidadViewModel
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
+import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
 
 /**
  * =========================================================================
@@ -91,18 +98,49 @@ import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 fun RecetaDetalleScreen(
     recetaId: Int,
     viewModel: MainViewModel = viewModel(),
+    recetasViewModel: RecetasDescubreViewModel = viewModel(),
+    coleccionesViewModel: ColeccionesViewModel = viewModel(),
+    comunidadViewModel: ComunidadViewModel = viewModel(),
     onBack: () -> Unit = { viewModel.navigateBack() }
 ) {
-    val recetas by viewModel.recetasOficiales.collectAsState()
-    val guardadasIds by viewModel.recetasGuardadasIds.collectAsState()
-    val publicaciones by viewModel.publicacionesComunidad.collectAsState()
+    val recetas = recetasViewModel.uiState.collectAsState().value.recetas
+    val guardadasIds = coleccionesViewModel.uiState.collectAsState().value.recetasGuardadasIds
+    val publicaciones = comunidadViewModel.uiState.collectAsState().value.publicaciones
     val nombreUsuarioActual by viewModel.nombreUsuario.collectAsState()
+    val rol by viewModel.rol.collectAsState()
 
     val receta = recetas.find { it.id == recetaId } ?: recetas.firstOrNull() ?: return
     val esGuardada = guardadasIds.contains(receta.id)
     val hiloAsociado = publicaciones.find { it.recetaOficialId == receta.id }
     val listaComentarios = hiloAsociado?.comentarios ?: emptyList()
     var nuevoComentarioTexto by remember { mutableStateOf("") }
+    var confirmarEliminarReceta by remember { mutableStateOf(false) }
+    val puedeEliminarReceta = rol.puedeEliminarReceta(receta.esPropiaUsuario, receta.esOficialMartini)
+
+    if (confirmarEliminarReceta) {
+        AlertDialog(
+            onDismissRequest = { confirmarEliminarReceta = false },
+            title = { Text("Eliminar receta") },
+            text = {
+                Text(
+                    if (receta.esPropiaUsuario) "¿Eliminar \"${receta.titulo}\"? No se puede deshacer."
+                    else "Moderación: ¿eliminar \"${receta.titulo}\" de ${receta.autor}? No se puede deshacer."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmarEliminarReceta = false
+                    if (recetasViewModel.eliminarReceta(receta.id, rol)) {
+                        coleccionesViewModel.olvidarReceta(receta.id)
+                        onBack()
+                    }
+                }) { Text("Eliminar", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmarEliminarReceta = false }) { Text("Cancelar") }
+            }
+        )
+    }
 
     val productosAsociados = remember(receta.id) {
         viewModel.catalogoProductos.filter { receta.productosAsociadosIds.contains(it.id) }
@@ -196,8 +234,29 @@ fun RecetaDetalleScreen(
                     }
                 }
 
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                if (puedeEliminarReceta) {
+                    Surface(
+                        onClick = { confirmarEliminarReceta = true },
+                        shape = CircleShape,
+                        color = Color.White.copy(alpha = 0.92f),
+                        modifier = Modifier.size(42.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.DeleteOutline,
+                                contentDescription = "Eliminar receta",
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
                 Surface(
-                    onClick = { viewModel.toggleGuardarReceta(receta.id) },
+                    onClick = { coleccionesViewModel.toggleGuardarReceta(receta.id) },
                     shape = RoundedCornerShape(50),
                     color = if (esGuardada) MartiniGreen else Color.White.copy(alpha = 0.92f)
                 ) {
@@ -221,6 +280,7 @@ fun RecetaDetalleScreen(
                             color = if (esGuardada) Color.White else MartiniCharcoal
                         )
                     }
+                }
                 }
             }
 
@@ -738,11 +798,27 @@ fun RecetaDetalleScreen(
                                                     )
                                                 }
                                             }
-                                            Text(
-                                                text = comentario.haceCuanto,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
-                                            )
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text(
+                                                    text = comentario.haceCuanto,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
+                                                )
+                                                // Moderación (ADMIN): borrar comentarios de cualquier usuario
+                                                if (rol.puedeEliminarComentariosAjenos && hiloAsociado != null) {
+                                                    IconButton(
+                                                        onClick = { comunidadViewModel.eliminarComentario(hiloAsociado.id, comentario.id, rol) },
+                                                        modifier = Modifier.size(28.dp)
+                                                    ) {
+                                                        Icon(
+                                                            imageVector = Icons.Default.DeleteOutline,
+                                                            contentDescription = "Eliminar comentario de ${comentario.autor}",
+                                                            tint = MaterialTheme.colorScheme.error,
+                                                            modifier = Modifier.size(16.dp)
+                                                        )
+                                                    }
+                                                }
+                                            }
                                         }
                                         Text(
                                             text = comentario.texto,
@@ -755,50 +831,64 @@ fun RecetaDetalleScreen(
                         }
                     }
 
-                    // Campo para escribir y enviar un comentario directamente
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedTextField(
-                            value = nuevoComentarioTexto,
-                            onValueChange = { nuevoComentarioTexto = it },
-                            placeholder = {
-                                Text(
-                                    text = "Escribe un comentario o duda...",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                                )
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(50),
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        IconButton(
-                            onClick = {
-                                if (nuevoComentarioTexto.isNotBlank()) {
-                                    viewModel.agregarComentarioAReceta(receta.id, nuevoComentarioTexto)
-                                    nuevoComentarioTexto = ""
-                                }
-                            },
-                            enabled = nuevoComentarioTexto.isNotBlank()
+                    // Comentar requiere cuenta: un invitado solo lee (Rol.puedeComentar)
+                    if (rol.puedeComentar) {
+                        // Campo para escribir y enviar un comentario directamente
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = if (nuevoComentarioTexto.isNotBlank()) MartiniGreen else MaterialTheme.colorScheme.surfaceVariant,
-                                modifier = Modifier.size(40.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.Send,
-                                        contentDescription = "Enviar comentario",
-                                        tint = if (nuevoComentarioTexto.isNotBlank()) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
-                                        modifier = Modifier.size(18.dp)
+                            OutlinedTextField(
+                                value = nuevoComentarioTexto,
+                                onValueChange = { nuevoComentarioTexto = it },
+                                placeholder = {
+                                    Text(
+                                        text = "Escribe un comentario o duda...",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                                     )
+                                },
+                                singleLine = true,
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            IconButton(
+                                onClick = {
+                                    if (nuevoComentarioTexto.isNotBlank()) {
+                                        comunidadViewModel.agregarComentarioAReceta(receta, nuevoComentarioTexto, nombreUsuarioActual, rol)
+                                        nuevoComentarioTexto = ""
+                                    }
+                                },
+                                enabled = nuevoComentarioTexto.isNotBlank()
+                            ) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = if (nuevoComentarioTexto.isNotBlank()) MartiniGreen else MaterialTheme.colorScheme.surfaceVariant,
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.Send,
+                                            contentDescription = "Enviar comentario",
+                                            tint = if (nuevoComentarioTexto.isNotBlank()) Color.White else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f),
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
                                 }
                             }
+                        }
+                    } else {
+                        Button(
+                            onClick = { viewModel.navigateTo(Screen.Login) },
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(containerColor = MartiniGreen),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.Lock, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Inicia sesión para comentar", color = Color.White)
                         }
                     }
                 }

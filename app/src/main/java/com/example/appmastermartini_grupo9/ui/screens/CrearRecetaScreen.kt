@@ -56,6 +56,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -89,6 +91,7 @@ import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenContainer
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenDark
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
+import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
 
 /**
  * =========================================================================
@@ -101,14 +104,17 @@ import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 @Composable
 fun CrearRecetaScreen(
     viewModel: MainViewModel = viewModel(),
+    recetasViewModel: RecetasDescubreViewModel = viewModel(),
     onClose: () -> Unit = { viewModel.navigateBack() }
 ) {
     val context = LocalContext.current
-    val borrador by viewModel.borradorReceta.collectAsState()
-    val recetasExistentes by viewModel.recetasOficiales.collectAsState()
+    val estadoRecetas by recetasViewModel.uiState.collectAsState()
+    val borrador = estadoRecetas.borrador
+    val recetasExistentes = estadoRecetas.recetas
     val sesionActiva by viewModel.sesionActiva.collectAsState()
     val nombreUsuarioActual by viewModel.nombreUsuario.collectAsState()
     val correoUsuarioActual by viewModel.correoUsuario.collectAsState()
+    val rol by viewModel.rol.collectAsState()
 
     var errorValidacion by remember { mutableStateOf<String?>(null) }
     var pedirInicioSesion by remember { mutableStateOf(false) }
@@ -133,7 +139,7 @@ fun CrearRecetaScreen(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null) {
-            viewModel.actualizarFotoBorrador(uri, borrador.imagenRes)
+            recetasViewModel.actualizarFotoBorrador(uri, borrador.imagenRes)
         }
     }
 
@@ -141,14 +147,14 @@ fun CrearRecetaScreen(
         contract = ActivityResultContracts.TakePicture()
     ) { exito ->
         if (exito && tempCameraUri != null) {
-            viewModel.actualizarFotoBorrador(tempCameraUri, borrador.imagenRes)
+            recetasViewModel.actualizarFotoBorrador(tempCameraUri, borrador.imagenRes)
         }
     }
     val videoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null) {
-            viewModel.actualizarVideoBorrador(uri)
+            recetasViewModel.actualizarVideoBorrador(uri)
         }
     }
 
@@ -236,7 +242,7 @@ fun CrearRecetaScreen(
                         } else {
                             viewModel.iniciarSesionConDatos(inputNombre, inputCorreo)
                             pedirInicioSesion = false
-                            recetaRecienPublicadaId = viewModel.publicarRecetaDesdeBorrador()
+                            recetaRecienPublicadaId = recetasViewModel.publicarRecetaDesdeBorrador(autor = viewModel.nombreUsuario.value, rol = viewModel.rol.value) ?: -1
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MartiniGreen)
@@ -475,7 +481,7 @@ fun CrearRecetaScreen(
                                         shape = RoundedCornerShape(12.dp)
                                     )
                                     .clickable {
-                                        viewModel.actualizarFotoBorrador(null, resId)
+                                        recetasViewModel.actualizarFotoBorrador(null, resId)
                                     }
                             ) {
                                 Image(
@@ -506,7 +512,7 @@ fun CrearRecetaScreen(
                                 text = "Quitar video",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.clickable { viewModel.limpiarVideoBorrador() }
+                                modifier = Modifier.clickable { recetasViewModel.limpiarVideoBorrador() }
                             )
                         }
                     }
@@ -528,7 +534,7 @@ fun CrearRecetaScreen(
                             )
 
                             Surface(
-                                onClick = { viewModel.limpiarVideoBorrador() },
+                                onClick = { recetasViewModel.limpiarVideoBorrador() },
                                 shape = CircleShape,
                                 color = Color.Black.copy(alpha = 0.65f),
                                 modifier = Modifier
@@ -607,7 +613,7 @@ fun CrearRecetaScreen(
                     value = borrador.nombre,
                     onValueChange = { nuevo ->
                         errorValidacion = null
-                        viewModel.actualizarBorrador { it.copy(nombre = nuevo) }
+                        recetasViewModel.actualizarBorrador { it.copy(nombre = nuevo) }
                     },
                     label = { Text("Nombre de la receta *") },
                     placeholder = { Text("Ej: Tartaleta Gianduja & Avellana") },
@@ -624,7 +630,7 @@ fun CrearRecetaScreen(
                     value = borrador.descripcion,
                     onValueChange = { nuevo ->
                         errorValidacion = null
-                        viewModel.actualizarBorrador { it.copy(descripcion = nuevo) }
+                        recetasViewModel.actualizarBorrador { it.copy(descripcion = nuevo) }
                     },
                     label = { Text("Descripción breve *") },
                     placeholder = { Text("Cuenta textura, acabado o consejo clave...") },
@@ -646,7 +652,7 @@ fun CrearRecetaScreen(
                     OutlinedTextField(
                         value = borrador.tiempo,
                         onValueChange = { nuevo ->
-                            viewModel.actualizarBorrador { it.copy(tiempo = nuevo) }
+                            recetasViewModel.actualizarBorrador { it.copy(tiempo = nuevo) }
                         },
                         label = { Text("Tiempo") },
                         placeholder = { Text("40'") },
@@ -666,7 +672,7 @@ fun CrearRecetaScreen(
                             FilterChip(
                                 selected = activa,
                                 onClick = {
-                                    viewModel.actualizarBorrador { it.copy(categoria = cat) }
+                                    recetasViewModel.actualizarBorrador { it.copy(categoria = cat) }
                                 },
                                 label = { Text(cat) },
                                 colors = FilterChipDefaults.filterChipColors(
@@ -682,7 +688,7 @@ fun CrearRecetaScreen(
                     value = borrador.ingredientes,
                     onValueChange = { nuevo ->
                         errorValidacion = null
-                        viewModel.actualizarBorrador { it.copy(ingredientes = nuevo) }
+                        recetasViewModel.actualizarBorrador { it.copy(ingredientes = nuevo) }
                     },
                     label = { Text("Ingredientes (uno por línea) *") },
                     placeholder = {
@@ -702,7 +708,7 @@ fun CrearRecetaScreen(
                     value = borrador.pasos,
                     onValueChange = { nuevo ->
                         errorValidacion = null
-                        viewModel.actualizarBorrador { it.copy(pasos = nuevo) }
+                        recetasViewModel.actualizarBorrador { it.copy(pasos = nuevo) }
                     },
                     label = { Text("Pasos de preparación (uno por línea) *") },
                     placeholder = {
@@ -733,7 +739,7 @@ fun CrearRecetaScreen(
                             FilterChip(
                                 selected = marcado,
                                 onClick = {
-                                    viewModel.actualizarBorrador { actual ->
+                                    recetasViewModel.actualizarBorrador { actual ->
                                         val nuevoSet = if (marcado) {
                                             actual.productosSeleccionados - nombreProd
                                         } else {
@@ -756,6 +762,41 @@ fun CrearRecetaScreen(
                                     selectedContainerColor = MartiniGreenContainer,
                                     selectedLabelColor = MartiniGreenDark
                                 )
+                            )
+                        }
+                    }
+                }
+
+                // Solo CHEF y ADMIN pueden publicar con el sello de receta oficial (Rol.puedePublicarRecetaOficial)
+                if (rol.puedePublicarRecetaOficial) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MartiniGreenContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Publicar como receta oficial",
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MartiniGreenDark
+                                )
+                                Text(
+                                    text = "Sale con el sello verificado Master Martini (${rol.etiqueta}).",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MartiniGreenDark.copy(alpha = 0.8f)
+                                )
+                            }
+                            Switch(
+                                checked = borrador.publicarComoOficial,
+                                onCheckedChange = { marcado ->
+                                    recetasViewModel.actualizarBorrador { it.copy(publicarComoOficial = marcado) }
+                                },
+                                colors = SwitchDefaults.colors(checkedTrackColor = MartiniGreen)
                             )
                         }
                     }
@@ -802,7 +843,7 @@ fun CrearRecetaScreen(
                             }
                             else -> {
                                 publicandoReceta = true
-                                recetaRecienPublicadaId = viewModel.publicarRecetaDesdeBorrador()
+                                recetaRecienPublicadaId = recetasViewModel.publicarRecetaDesdeBorrador(autor = viewModel.nombreUsuario.value, rol = viewModel.rol.value) ?: -1
                                 publicandoReceta = false
                             }
                         }

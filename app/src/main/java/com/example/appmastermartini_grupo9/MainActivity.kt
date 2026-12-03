@@ -2,10 +2,14 @@ package com.example.appmastermartini_grupo9
 
 import android.app.KeyguardManager
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.core.tween
@@ -28,6 +32,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.appmastermartini_grupo9.model.Rol
 import com.example.appmastermartini_grupo9.navigation.NavigationEvent
 import com.example.appmastermartini_grupo9.navigation.Screen
 import com.example.appmastermartini_grupo9.ui.screens.CrearRecetaScreen
@@ -35,27 +40,65 @@ import com.example.appmastermartini_grupo9.ui.screens.FontSizeOnboardingScreen
 import com.example.appmastermartini_grupo9.ui.screens.HomeScreen
 import com.example.appmastermartini_grupo9.ui.screens.LoginRegistroScreen
 import com.example.appmastermartini_grupo9.ui.screens.ModoAuth
-import com.example.appmastermartini_grupo9.ui.screens.PantallaAnimaciones
+import com.example.appmastermartini_grupo9.ui.screens.CursosScreen
 import com.example.appmastermartini_grupo9.ui.screens.PerfilCreadorScreen
 import com.example.appmastermartini_grupo9.ui.screens.PerfilFotoScreen
+import com.example.appmastermartini_grupo9.ui.screens.PostresMundoScreen
+import com.example.appmastermartini_grupo9.ui.screens.RecetaFormScreen
+import com.example.appmastermartini_grupo9.ui.screens.RecetarioNubeScreen
 import com.example.appmastermartini_grupo9.ui.screens.ProfileScreen
 import com.example.appmastermartini_grupo9.ui.screens.RecetaDetalleScreen
 import com.example.appmastermartini_grupo9.ui.screens.RecetasScreen
-import com.example.appmastermartini_grupo9.ui.screens.RegistroScreen
-import com.example.appmastermartini_grupo9.ui.screens.ResumenScreen
 import com.example.appmastermartini_grupo9.ui.screens.SettingsScreen
 import com.example.appmastermartini_grupo9.ui.screens.SplashScreen
 import com.example.appmastermartini_grupo9.ui.theme.AppMasterMartini_Grupo9Theme
+import com.example.appmastermartini_grupo9.viewmodel.AuthViewModel
+import com.example.appmastermartini_grupo9.viewmodel.ColeccionesViewModel
+import com.example.appmastermartini_grupo9.viewmodel.ComunidadViewModel
+import com.example.appmastermartini_grupo9.viewmodel.ConfiguracionViewModel
+import com.example.appmastermartini_grupo9.viewmodel.CursosViewModel
 import com.example.appmastermartini_grupo9.viewmodel.EstadoViewModel
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 import com.example.appmastermartini_grupo9.viewmodel.PerfilViewModel
+import com.example.appmastermartini_grupo9.viewmodel.PostresViewModel
+import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
+import com.example.appmastermartini_grupo9.viewmodel.RecetasRemotasViewModel
 import com.example.appmastermartini_grupo9.viewmodel.UsuarioViewModel
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 
 /**
  * Actividad Principal Master Martini Chile — Arquitectura UX/UI Unificada.
  */
 class MainActivity : ComponentActivity() {
+
+    /**
+     * Android 17 (API 37) bloquea por defecto las conexiones a la red local
+     * (10.0.2.2 del emulador o la IP del PC), que es donde corren nuestros microservicios.
+     * Hay que pedir el permiso ACCESS_LOCAL_NETWORK en tiempo de ejecución.
+     * En versiones anteriores de Android no hace falta.
+     */
+    private val permisoRedLocal = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { concedido ->
+        if (!concedido) {
+            Toast.makeText(
+                this,
+                "Sin acceso a la red local la app no podrá conectarse a los microservicios",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun pedirPermisoRedLocal() {
+        val permiso = "android.permission.ACCESS_LOCAL_NETWORK"
+        if (Build.VERSION.SDK_INT >= 37 &&
+            ContextCompat.checkSelfPermission(this, permiso) != PackageManager.PERMISSION_GRANTED
+        ) {
+            permisoRedLocal.launch(permiso)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
@@ -67,11 +110,26 @@ class MainActivity : ComponentActivity() {
 
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         enableEdgeToEdge()
+        pedirPermisoRedLocal()
         setContent {
             val mainViewModel: MainViewModel = viewModel()
+            // Estado local compartido entre pantallas: una sola instancia en la Activity (M06)
+            val recetasViewModel: RecetasDescubreViewModel = viewModel()
+            val coleccionesViewModel: ColeccionesViewModel = viewModel()
+            val comunidadViewModel: ComunidadViewModel = viewModel()
+            val configuracionViewModel: ConfiguracionViewModel = viewModel()
+            // Cursos: una sola instancia en la Activity para que el progreso no se pierda al cambiar de pantalla
+            val cursosViewModel: CursosViewModel = viewModel()
             val usuarioViewModel: UsuarioViewModel = viewModel()
             val estadoViewModel: EstadoViewModel = viewModel()
             val perfilViewModel: PerfilViewModel = viewModel()
+            // ViewModels conectados a red (microservicios + API externa), compartidos entre pantallas
+            val authViewModel: AuthViewModel = viewModel()
+            val recetasRemotasViewModel: RecetasRemotasViewModel = viewModel()
+            val postresViewModel: PostresViewModel = viewModel()
+            val nombreSesion by mainViewModel.nombreUsuario.collectAsState()
+            val usuarioIdRemoto by mainViewModel.usuarioIdRemoto.collectAsState()
+            val propietarioContenido by mainViewModel.propietarioContenido.collectAsState()
 
             val modoOscuroDataStore by estadoViewModel.activo.collectAsState()
             val sesionIniciadaDataStore by estadoViewModel.sesionIniciada.collectAsState()
@@ -84,12 +142,34 @@ class MainActivity : ComponentActivity() {
             // Si hay sesión persistida previamente en DataStore, sincronizamos los datos del usuario en MainViewModel
             LaunchedEffect(sesionIniciadaDataStore) {
                 if (sesionIniciadaDataStore == true) {
+                    // Recuperamos también el id del usuario en ms-usuarios
+                    mainViewModel.establecerUsuarioRemoto(estadoViewModel.usuarioIdGuardado.first())
+                    // Rol guardado en el login (M08); una sesión guardada antes de M08 no lo tiene -> CLIENTE
+                    val rolGuardado = Rol.desdeTexto(estadoViewModel.rolGuardado.first())
                     estadoViewModel.usuarioGuardado.collectLatest { (nombre, correo, handle) ->
                         if (nombre.isNotBlank() && correo.isNotBlank()) {
-                            mainViewModel.iniciarSesionConDatos(nombre, correo, handle)
+                            mainViewModel.iniciarSesionConDatos(nombre, correo, handle, rol = rolGuardado)
                         }
                     }
                 }
+            }
+
+            // Al cambiar la sesión se recalcula qué recetas y publicaciones son "propias" del usuario
+            LaunchedEffect(propietarioContenido) {
+                propietarioContenido?.let { nombre ->
+                    recetasViewModel.sincronizarConUsuario(nombre)
+                    comunidadViewModel.sincronizarConUsuario(nombre)
+                }
+            }
+
+            // Cursos: el progreso se guarda en ms-cursos con el id del usuario (DataStore -> usuarioIdRemoto).
+            // Al iniciar o cerrar sesión cambia el id y CursosViewModel recarga (o limpia) las inscripciones.
+            LaunchedEffect(usuarioIdRemoto) {
+                cursosViewModel.establecerUsuario(usuarioIdRemoto)
+            }
+            // El nombre de la sesión es el que se imprime en los certificados (M14)
+            LaunchedEffect(nombreSesion) {
+                cursosViewModel.establecerNombre(nombreSesion)
             }
 
             AppMasterMartini_Grupo9Theme(darkTheme = usarModoOscuro) {
@@ -200,12 +280,18 @@ class MainActivity : ComponentActivity() {
                         }
                         // Inicio y catálogo de recetas
                         composable(route = Screen.Home.route) {
-                            HomeScreen(viewModel = mainViewModel)
+                            HomeScreen(
+                                viewModel = mainViewModel,
+                                recetasViewModel = recetasViewModel,
+                                coleccionesViewModel = coleccionesViewModel
+                            )
                         }
 
                         composable(route = Screen.Recetas.route) {
                             RecetasScreen(
                                 viewModel = mainViewModel,
+                                recetasViewModel = recetasViewModel,
+                                coleccionesViewModel = coleccionesViewModel,
                                 onBack = { navController.popBackStack() }
                             )
                         }
@@ -214,7 +300,8 @@ class MainActivity : ComponentActivity() {
                         composable(route = Screen.Profile.route) {
                             ProfileScreen(
                                 navController = navController,
-                                viewModel = mainViewModel
+                                viewModel = mainViewModel,
+                                recetasViewModel = recetasViewModel
                             )
                         }
 
@@ -222,13 +309,14 @@ class MainActivity : ComponentActivity() {
                         composable(route = Screen.CrearReceta.route) {
                             CrearRecetaScreen(
                                 viewModel = mainViewModel,
+                                recetasViewModel = recetasViewModel,
                                 onClose = { navController.popBackStack() }
                             )
                         }
 
                         // 4. C · CURSOS ("Aprende")
-                        composable(route = Screen.Animaciones.route) {
-                            PantallaAnimaciones(mainViewModel = mainViewModel)
+                        composable(route = Screen.Cursos.route) {
+                            CursosScreen(mainViewModel = mainViewModel, cursosViewModel = cursosViewModel)
                         }
 
                         // Perfil del usuario
@@ -236,7 +324,12 @@ class MainActivity : ComponentActivity() {
                             PerfilFotoScreen(
                                 viewModel = perfilViewModel,
                                 mainViewModel = mainViewModel,
-                                estadoViewModel = estadoViewModel
+                                recetasViewModel = recetasViewModel,
+                                coleccionesViewModel = coleccionesViewModel,
+                                comunidadViewModel = comunidadViewModel,
+                                configuracionViewModel = configuracionViewModel,
+                                estadoViewModel = estadoViewModel,
+                                cursosViewModel = cursosViewModel
                             )
                         }
 
@@ -249,6 +342,9 @@ class MainActivity : ComponentActivity() {
                             RecetaDetalleScreen(
                                 recetaId = recetaId,
                                 viewModel = mainViewModel,
+                                recetasViewModel = recetasViewModel,
+                                coleccionesViewModel = coleccionesViewModel,
+                                comunidadViewModel = comunidadViewModel,
                                 onBack = { navController.popBackStack() }
                             )
                         }
@@ -263,6 +359,8 @@ class MainActivity : ComponentActivity() {
                             PerfilCreadorScreen(
                                 autorNombre = autorNombre,
                                 mainViewModel = mainViewModel,
+                                recetasViewModel = recetasViewModel,
+                                coleccionesViewModel = coleccionesViewModel,
                                 onBack = {
                                     val popped = navController.popBackStack()
                                     if (!popped) {
@@ -280,6 +378,7 @@ class MainActivity : ComponentActivity() {
                                 usuarioViewModel = usuarioViewModel,
                                 perfilViewModel = perfilViewModel,
                                 estadoViewModel = estadoViewModel,
+                                authViewModel = authViewModel,
                                 modoInicial = ModoAuth.LOGIN
                             )
                         }
@@ -291,6 +390,7 @@ class MainActivity : ComponentActivity() {
                                 usuarioViewModel = usuarioViewModel,
                                 perfilViewModel = perfilViewModel,
                                 estadoViewModel = estadoViewModel,
+                                authViewModel = authViewModel,
                                 modoInicial = ModoAuth.REGISTRO
                             )
                         }
@@ -303,9 +403,33 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        composable(route = Screen.Resumen.route) {
-                            ResumenScreen(navController = navController, viewModel = usuarioViewModel)
+                        // EP4 · Recetario conectado al microservicio ms-recetas (CRUD)
+                        composable(route = Screen.RecetarioNube.route) {
+                            RecetarioNubeScreen(
+                                viewModel = recetasRemotasViewModel,
+                                onBack = { navController.popBackStack() },
+                                onNuevaReceta = { navController.navigate(Screen.RecetaForm.route) },
+                                onEditarReceta = { navController.navigate(Screen.RecetaForm.route) }
+                            )
                         }
+
+                        composable(route = Screen.RecetaForm.route) {
+                            RecetaFormScreen(
+                                viewModel = recetasRemotasViewModel,
+                                autorNombre = nombreSesion,
+                                autorId = usuarioIdRemoto,
+                                onClose = { navController.popBackStack() }
+                            )
+                        }
+
+                        // EP4 · API externa TheMealDB
+                        composable(route = Screen.PostresMundo.route) {
+                            PostresMundoScreen(
+                                viewModel = postresViewModel,
+                                onBack = { navController.popBackStack() }
+                            )
+                        }
+
                     }
                 }
             }

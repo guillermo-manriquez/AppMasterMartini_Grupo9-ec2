@@ -66,7 +66,8 @@ fun MartiniVideoPlayer(
     videoUri: Uri? = null,
     autoPlay: Boolean = true,
     initialMuted: Boolean = false,
-    contentDescription: String = "Video de receta"
+    contentDescription: String = "Video de receta",
+    onReproducir: () -> Unit = {}          // avisa cuando el usuario inicia la reproducción
 ) {
     val context = LocalContext.current
 
@@ -131,6 +132,7 @@ fun MartiniVideoPlayer(
                 } else {
                     exoPlayer.play()
                     isPlaying = true
+                    onReproducir()
                 }
                 showPlayPauseIndicator = true
             }

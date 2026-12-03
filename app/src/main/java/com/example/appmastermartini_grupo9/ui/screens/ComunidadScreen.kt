@@ -99,7 +99,9 @@ import com.example.appmastermartini_grupo9.ui.theme.MartiniDarkKhaki
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenContainer
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenDark
+import com.example.appmastermartini_grupo9.viewmodel.ComunidadViewModel
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
+import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
 import kotlinx.coroutines.launch
 
 /**
@@ -115,14 +117,19 @@ import kotlinx.coroutines.launch
 @Composable
 fun ComunidadScreen(
     viewModel: MainViewModel = viewModel(),
+    comunidadViewModel: ComunidadViewModel = viewModel(),
+    recetasViewModel: RecetasDescubreViewModel = viewModel(),
     avatarUri: Uri? = null
 ) {
     val context = LocalContext.current
     val nombreUsuarioActual by viewModel.nombreUsuario.collectAsState()
-    val publicaciones by viewModel.publicacionesComunidad.collectAsState()
-    val recetas by viewModel.recetasOficiales.collectAsState()
-    val likeadosIds by viewModel.postsLikeadosIds.collectAsState()
-    val guardadosIds by viewModel.postsGuardadosIds.collectAsState()
+    val especialidadUsuarioActual by viewModel.especialidadUsuario.collectAsState()
+    val rol by viewModel.rol.collectAsState()
+    val estadoComunidad by comunidadViewModel.uiState.collectAsState()
+    val publicaciones = estadoComunidad.publicaciones
+    val recetas = recetasViewModel.uiState.collectAsState().value.recetas
+    val likeadosIds = estadoComunidad.postsLikeadosIds
+    val guardadosIds = estadoComunidad.postsGuardadosIds
 
     var mostrarBusqueda by rememberSaveable { mutableStateOf(false) }
     var busqueda by rememberSaveable { mutableStateOf("") }
@@ -245,9 +252,9 @@ fun ComunidadScreen(
                         nombreRecetaVinculada = recetaVinculada?.titulo,
                         isLiked = likeadosIds.contains(post.id),
                         isSaved = guardadosIds.contains(post.id),
-                        onToggleLike = { viewModel.toggleLikePost(post.id) },
+                        onToggleLike = { comunidadViewModel.toggleLikePost(post.id) },
                         onToggleSave = {
-                            viewModel.toggleGuardarPost(post.id)
+                            comunidadViewModel.toggleGuardarPost(post.id)
                             val mensaje = if (guardadosIds.contains(post.id)) "Hilo eliminado de guardados" else "Hilo guardado"
                             Toast.makeText(context, mensaje, Toast.LENGTH_SHORT).show()
                         },
@@ -286,14 +293,17 @@ fun ComunidadScreen(
                     avatarUri = avatarUri,
                     nombreUsuario = nombreUsuarioActual,
                     onPublicar = { titulo, descripcion, fotoUri ->
-                        viewModel.publicarEnForoComunidad(
+                        comunidadViewModel.publicarEnForoComunidad(
                             tipoPublicacion = "Comunidad",
                             titulo = titulo,
                             descripcion = descripcion,
                             productosSeleccionados = emptyList(),
                             recetaAsociadaId = null,
                             imagenUri = fotoUri,
-                            imagenRes = 0
+                            imagenRes = 0,
+                            autor = nombreUsuarioActual,
+                            rolAutor = especialidadUsuarioActual,
+                            rol = rol
                         )
                         coroutineScope.launch { sheetState.hide() }.invokeOnCompletion {
                             mostrarComposerThreads = false
@@ -1051,15 +1061,18 @@ private fun ThreadsComposerSheet(
 fun PostDetalleScreen(
     postId: Int,
     viewModel: MainViewModel = viewModel(),
+    comunidadViewModel: ComunidadViewModel = viewModel(),
+    recetasViewModel: RecetasDescubreViewModel = viewModel(),
     avatarUriUsuario: Uri? = null,
     onBack: () -> Unit = { viewModel.navigateBack() }
 ) {
     val context = LocalContext.current
-    val publicaciones by viewModel.publicacionesComunidad.collectAsState()
-    val recetas by viewModel.recetasOficiales.collectAsState()
-    val likeadosIds by viewModel.postsLikeadosIds.collectAsState()
-    val guardadosIds by viewModel.postsGuardadosIds.collectAsState()
-    val comentariosLikeadosIds by viewModel.comentariosLikeadosIds.collectAsState()
+    val estadoComunidad by comunidadViewModel.uiState.collectAsState()
+    val publicaciones = estadoComunidad.publicaciones
+    val recetas = recetasViewModel.uiState.collectAsState().value.recetas
+    val likeadosIds = estadoComunidad.postsLikeadosIds
+    val guardadosIds = estadoComunidad.postsGuardadosIds
+    val comentariosLikeadosIds = estadoComunidad.comentariosLikeadosIds
 
     val post = publicaciones.find { it.id == postId } ?: publicaciones.firstOrNull() ?: return
     val isLiked = likeadosIds.contains(post.id)
@@ -1135,7 +1148,7 @@ fun PostDetalleScreen(
                 }
 
                 Surface(
-                    onClick = { viewModel.toggleGuardarPost(post.id) },
+                    onClick = { comunidadViewModel.toggleGuardarPost(post.id) },
                     shape = CircleShape,
                     color = if (isSaved) MartiniGreen else MaterialTheme.colorScheme.surfaceVariant,
                     modifier = Modifier.size(38.dp)
@@ -1325,7 +1338,7 @@ fun PostDetalleScreen(
                             contentDescription = "Me gusta",
                             count = likesTotales,
                             tint = if (isLiked) MartiniCrimson else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
-                            onClick = { viewModel.toggleLikePost(post.id) }
+                            onClick = { comunidadViewModel.toggleLikePost(post.id) }
                         )
 
                         ActionIconButton(
@@ -1380,7 +1393,7 @@ fun PostDetalleScreen(
                     ThreadsReplyRow(
                         comentario = com,
                         isLiked = comLiked,
-                        onToggleLike = { viewModel.toggleLikeComentario(post.id, com.id) },
+                        onToggleLike = { comunidadViewModel.toggleLikeComentario(post.id, com.id) },
                         onReplyToAuthor = {
                             nuevoComentario = "@${com.autor.replace(" ", "")} "
                         }
@@ -1435,7 +1448,7 @@ fun PostDetalleScreen(
                 Surface(
                     onClick = {
                         if (nuevoComentario.isNotBlank()) {
-                            viewModel.agregarComentario(post.id, nuevoComentario)
+                            comunidadViewModel.agregarComentario(post.id, nuevoComentario, viewModel.nombreUsuario.value, viewModel.rol.value)
                             nuevoComentario = ""
                             coroutineScope.launch {
                                 listState.animateScrollToItem(post.comentarios.size + 2)

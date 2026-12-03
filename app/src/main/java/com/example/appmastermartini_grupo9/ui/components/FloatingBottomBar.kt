@@ -91,7 +91,7 @@ fun FloatingBottomBar(
                 unselectedIcon = Icons.Outlined.GridView
             ),
             FloatingNavItem(
-                route = Screen.Animaciones,
+                route = Screen.Cursos,
                 label = "Cursos",
                 selectedIcon = Icons.Filled.School,
                 unselectedIcon = Icons.Outlined.School

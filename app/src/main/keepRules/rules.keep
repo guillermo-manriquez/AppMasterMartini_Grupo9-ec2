@@ -10,3 +10,9 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+
+# Gson convierte JSON <-> clases por reflexión: R8 no debe renombrar ni borrar los DTO
+-keep class com.example.appmastermartini_grupo9.data.remote.dto.** { *; }
+# Interfaces de Retrofit (sus métodos se leen por reflexión en tiempo de ejecución)
+-keep interface com.example.appmastermartini_grupo9.data.remote.** { *; }
+-keepattributes Signature, *Annotation*, InnerClasses, EnclosingMethod

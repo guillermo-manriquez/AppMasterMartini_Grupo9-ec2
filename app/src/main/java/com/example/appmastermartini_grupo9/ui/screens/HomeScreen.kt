@@ -29,6 +29,8 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.School
@@ -60,12 +62,18 @@ import com.example.appmastermartini_grupo9.model.RecetaOficial
 import com.example.appmastermartini_grupo9.navigation.Screen
 import com.example.appmastermartini_grupo9.ui.components.MartiniTopHeader
 import com.example.appmastermartini_grupo9.ui.components.PinterestCategoryTabs
+import com.example.appmastermartini_grupo9.viewmodel.ColeccionesViewModel
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
+import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
 
 @Composable
-fun HomeScreen(viewModel: MainViewModel = viewModel()) {
-    val recetas by viewModel.recetasOficiales.collectAsState()
-    val guardadasIds by viewModel.recetasGuardadasIds.collectAsState()
+fun HomeScreen(
+    viewModel: MainViewModel = viewModel(),
+    recetasViewModel: RecetasDescubreViewModel = viewModel(),
+    coleccionesViewModel: ColeccionesViewModel = viewModel()
+) {
+    val recetas = recetasViewModel.uiState.collectAsState().value.recetas
+    val guardadasIds = coleccionesViewModel.uiState.collectAsState().value.recetasGuardadasIds
     val destacada = recetas.firstOrNull { it.esOficialMartini } ?: recetas.firstOrNull()
     val abrirRecetas = { viewModel.navigateBottomTab(Screen.Recetas) }
 
@@ -88,7 +96,7 @@ fun HomeScreen(viewModel: MainViewModel = viewModel()) {
                 AccesoDescubre(
                     label = "Cursos",
                     icon = Icons.Default.School,
-                    onClick = { viewModel.navigateBottomTab(Screen.Animaciones) },
+                    onClick = { viewModel.navigateBottomTab(Screen.Cursos) },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -106,13 +114,29 @@ fun HomeScreen(viewModel: MainViewModel = viewModel()) {
                     modifier = Modifier.weight(1f)
                 )
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Microservicio ms-recetas (CRUD)
+                AccesoDescubre(
+                    label = "Recetario Martini",
+                    icon = Icons.Default.CloudSync,
+                    onClick = { viewModel.navigateTo(Screen.RecetarioNube) },
+                    modifier = Modifier.weight(1f)
+                )
+                // API externa TheMealDB
+                AccesoDescubre(
+                    label = "Postres del mundo",
+                    icon = Icons.Default.Public,
+                    onClick = { viewModel.navigateTo(Screen.PostresMundo) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
 
             destacada?.let { receta ->
                 Text("Receta destacada", style = MaterialTheme.typography.titleLarge)
                 TarjetaReceta(
                     receta = receta,
                     esGuardada = receta.id in guardadasIds,
-                    onToggleGuardar = { viewModel.toggleGuardarReceta(receta.id) },
+                    onToggleGuardar = { coleccionesViewModel.toggleGuardarReceta(receta.id) },
                     onClick = { viewModel.navigateTo(Screen.RecetaDetalle(receta.id)) },
                     modifier = Modifier.fillMaxWidth().aspectRatio(1.7f)
                 )
@@ -158,9 +182,14 @@ private fun AccesoDescubre(
 }
 
 @Composable
-fun RecetasScreen(viewModel: MainViewModel, onBack: () -> Unit) {
-    val recetas by viewModel.recetasOficiales.collectAsState()
-    val guardadasIds by viewModel.recetasGuardadasIds.collectAsState()
+fun RecetasScreen(
+    viewModel: MainViewModel,
+    recetasViewModel: RecetasDescubreViewModel,
+    coleccionesViewModel: ColeccionesViewModel,
+    onBack: () -> Unit
+) {
+    val recetas = recetasViewModel.uiState.collectAsState().value.recetas
+    val guardadasIds = coleccionesViewModel.uiState.collectAsState().value.recetasGuardadasIds
     var mostrarBusqueda by rememberSaveable { mutableStateOf(false) }
     var busqueda by rememberSaveable { mutableStateOf("") }
     var categoriaSeleccionada by rememberSaveable { mutableStateOf("Todos") }
@@ -234,7 +263,7 @@ fun RecetasScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 TarjetaReceta(
                     receta = receta,
                     esGuardada = receta.id in guardadasIds,
-                    onToggleGuardar = { viewModel.toggleGuardarReceta(receta.id) },
+                    onToggleGuardar = { coleccionesViewModel.toggleGuardarReceta(receta.id) },
                     onClick = { viewModel.navigateTo(Screen.RecetaDetalle(receta.id)) },
                     modifier = Modifier.fillMaxWidth().height(alturaImagen)
                 )

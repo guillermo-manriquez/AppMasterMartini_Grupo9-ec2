@@ -61,7 +61,9 @@ import com.example.appmastermartini_grupo9.navigation.Screen
 import com.example.appmastermartini_grupo9.ui.theme.MartiniCharcoal
 import com.example.appmastermartini_grupo9.ui.theme.MartiniDarkKhaki
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
+import com.example.appmastermartini_grupo9.viewmodel.ColeccionesViewModel
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
+import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
 
 /**
  * =========================================================================
@@ -76,11 +78,13 @@ import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 fun PerfilCreadorScreen(
     autorNombre: String = "Don Saco Roto",
     mainViewModel: MainViewModel = viewModel(),
+    recetasViewModel: RecetasDescubreViewModel = viewModel(),
+    coleccionesViewModel: ColeccionesViewModel = viewModel(),
     onBack: () -> Unit = { mainViewModel.navigateBottomTab(Screen.Home) }
 ) {
     val context = LocalContext.current
-    val todasLasRecetas by mainViewModel.recetasOficiales.collectAsState()
-    val recetasGuardadasIds by mainViewModel.recetasGuardadasIds.collectAsState()
+    val todasLasRecetas = recetasViewModel.uiState.collectAsState().value.recetas
+    val recetasGuardadasIds = coleccionesViewModel.uiState.collectAsState().value.recetasGuardadasIds
 
     // Intercepta el botón/gesto de atrás físico de Android
     BackHandler {
@@ -252,7 +256,7 @@ fun PerfilCreadorScreen(
                     CreatorRecipePinsMasonry(
                         recetas = recetasDelCreador,
                         recetasGuardadasIds = recetasGuardadasIds,
-                        onToggleGuardar = { mainViewModel.toggleGuardarReceta(it) },
+                        onToggleGuardar = { coleccionesViewModel.toggleGuardarReceta(it) },
                         onOpenReceta = { mainViewModel.navigateTo(Screen.RecetaDetalle(it)) }
                     )
                 }

@@ -58,6 +58,7 @@ import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenContainer
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenDark
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
+import com.example.appmastermartini_grupo9.viewmodel.RecetasDescubreViewModel
 
 /**
  * =========================================================================
@@ -67,10 +68,11 @@ import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 @Composable
 fun ProfileScreen(
     navController: NavController = rememberNavController(),
-    viewModel: MainViewModel = viewModel()
+    viewModel: MainViewModel = viewModel(),
+    recetasViewModel: RecetasDescubreViewModel = viewModel()
 ) {
     val products = viewModel.catalogoProductos
-    val recetas by viewModel.recetasOficiales.collectAsState()
+    val recetas = recetasViewModel.uiState.collectAsState().value.recetas
     val destacadoId by viewModel.productoDestacadoId.collectAsState()
 
     var mostrarBusqueda by rememberSaveable { mutableStateOf(false) }

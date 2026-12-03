@@ -1,6 +1,5 @@
 package com.example.appmastermartini_grupo9.ui.screens
 
-import android.util.Patterns
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -12,6 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,6 +44,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +54,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,10 +78,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.appmastermartini_grupo9.model.ValidadorAuth
 import com.example.appmastermartini_grupo9.R
+import com.example.appmastermartini_grupo9.model.Rol
 import com.example.appmastermartini_grupo9.navigation.Screen
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreen
 import com.example.appmastermartini_grupo9.ui.theme.MartiniGreenDark
+import com.example.appmastermartini_grupo9.ui.utils.ValidacionesChile
+import com.example.appmastermartini_grupo9.viewmodel.AuthViewModel
+import com.example.appmastermartini_grupo9.viewmodel.RecuperarClaveViewModel
 import com.example.appmastermartini_grupo9.viewmodel.EstadoViewModel
 import com.example.appmastermartini_grupo9.viewmodel.MainViewModel
 import com.example.appmastermartini_grupo9.viewmodel.PerfilViewModel
@@ -109,19 +118,60 @@ fun LoginRegistroScreen(
     usuarioViewModel: UsuarioViewModel = viewModel(),
     perfilViewModel: PerfilViewModel? = null,
     estadoViewModel: EstadoViewModel? = null,
+    authViewModel: AuthViewModel = viewModel(),
+    recuperarClaveViewModel: RecuperarClaveViewModel = viewModel(),
     modoInicial: ModoAuth = ModoAuth.LOGIN
 ) {
     val context = LocalContext.current
     var modoActual by rememberSaveable { mutableStateOf(modoInicial) }
+
+    // Estado de la autenticación contra el microservicio ms-usuarios
+    val authState by authViewModel.uiState.collectAsState()
+
+    // Login o registro EXITOSO en el servidor -> guardamos sesión y vamos al Home
+    LaunchedEffect(authState.usuarioAutenticado) {
+        val usuario = authState.usuarioAutenticado ?: return@LaunchedEffect
+        val handle = usuario.handle?.removePrefix("@").orEmpty()
+        val rolCuenta = Rol.desdeTexto(usuario.rol)
+        mainViewModel.iniciarSesionConDatos(
+            nombre = usuario.nombre,
+            correo = usuario.correo,
+            handle = handle,
+            especialidad = usuario.tipoNegocio,
+            rol = rolCuenta
+        )
+        mainViewModel.establecerUsuarioRemoto(usuario.id)
+        estadoViewModel?.guardarSesion(
+            iniciada = true,
+            nombre = usuario.nombre,
+            correo = usuario.correo,
+            handle = handle,
+            usuarioId = usuario.id,
+            rol = rolCuenta.name // se guarda para que el rol sobreviva al reinicio
+        )
+        perfilViewModel?.limpiarImagen()
+        Toast.makeText(context, "¡Bienvenido, ${usuario.nombre}!", Toast.LENGTH_SHORT).show()
+        authViewModel.autenticacionProcesada()
+        navController.navigate(Screen.Home.route) {
+            popUpTo(0) { inclusive = true }
+        }
+    }
+
+    // Error del servidor (credenciales malas, correo repetido, servidor apagado...)
+    LaunchedEffect(authState.error) {
+        authState.error?.let { mensaje ->
+            Toast.makeText(context, mensaje, Toast.LENGTH_LONG).show()
+            authViewModel.errorMostrado()
+        }
+    }
 
     // Si el usuario está en Registro y pulsa volver atrás, retorna suavemente a Login
     BackHandler(enabled = modoActual == ModoAuth.REGISTRO) {
         modoActual = ModoAuth.LOGIN
     }
 
-    // Diálogo de recuperación de contraseña
-    var mostrarDialogoRecuperar by remember { mutableStateOf(false) }
-    var emailRecuperarDialogo by remember { mutableStateOf("") }
+    // Diálogo de recuperación de contraseña (M09: código de 6 dígitos con ms-usuarios)
+    var mostrarDialogoRecuperar by rememberSaveable { mutableStateOf(false) }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -218,32 +268,13 @@ fun LoginRegistroScreen(
                 if (modo == ModoAuth.LOGIN) {
                     FormularioLogin(
                         onForgotPasswordClick = { emailIngresado ->
-                            emailRecuperarDialogo = emailIngresado
+                            recuperarClaveViewModel.iniciar(emailIngresado)
                             mostrarDialogoRecuperar = true
                         },
+                        procesando = authState.cargando,
+                        // POST /api/usuarios/login en ms-usuarios
                         onLoginSubmit = { email, password ->
-                            val nombreInferido = email.substringBefore("@")
-                                .replace(".", " ")
-                                .split(" ")
-                                .filter { it.isNotBlank() }
-                                .joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } }
-                                .ifBlank { "Pastelero" }
-                            val handleInferido = email.substringBefore("@")
-                            mainViewModel.iniciarSesionConDatos(
-                                nombre = nombreInferido,
-                                correo = email,
-                                handle = handleInferido
-                            )
-                            estadoViewModel?.guardarSesion(
-                                iniciada = true,
-                                nombre = nombreInferido,
-                                correo = email,
-                                handle = handleInferido
-                            )
-                            Toast.makeText(context, "¡Bienvenido, $nombreInferido!", Toast.LENGTH_SHORT).show()
-                            navController.navigate(Screen.Home.route) {
-                                popUpTo(0) { inclusive = true }
-                            }
+                            authViewModel.login(email, password)
                         },
                         onIrARegistro = { modoActual = ModoAuth.REGISTRO },
                         onExplorarComoInvitado = {
@@ -256,37 +287,24 @@ fun LoginRegistroScreen(
                     )
                 } else {
                     FormularioRegistro(
-                        onSignUpSubmit = { nombre, email, password, phone, direccion, rut ->
-                            val handleLimpio = email.substringBefore("@")
-                            mainViewModel.registrarNuevoUsuario(
-                                nombre = nombre,
-                                handle = handleLimpio,
-                                correo = email,
-                                telefono = phone,
-                                especialidad = "Pastelería Artesanal"
-                            )
-                            estadoViewModel?.guardarSesion(
-                                iniciada = true,
-                                nombre = nombre,
-                                correo = email,
-                                handle = handleLimpio
-                            )
+                        procesando = authState.cargando,
+                        // POST /api/usuarios en ms-usuarios (registro de perfil segmentado)
+                        onSignUpSubmit = { nombre, email, password, phone, direccion, rut, tipoNegocio ->
+                            // Guardamos el formulario local (lo usa la pantalla Resumen)
                             usuarioViewModel.onNombreChange(nombre)
-                            usuarioViewModel.onHandleChange(handleLimpio)
+                            usuarioViewModel.onHandleChange(email.substringBefore("@"))
                             usuarioViewModel.onCorreoChange(email)
-                            usuarioViewModel.onClaveChange(password)
                             usuarioViewModel.onTelefonoChange(phone)
                             usuarioViewModel.onDireccionChange(direccion)
                             usuarioViewModel.onRutChange(rut)
-                            perfilViewModel?.limpiarImagen()
-                            Toast.makeText(
-                                context,
-                                "¡Bienvenido a Master Martini, $nombre!",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                            navController.navigate(Screen.Home.route) {
-                                popUpTo(0) { inclusive = true }
-                            }
+                            authViewModel.registrar(
+                                nombre = nombre,
+                                correo = email,
+                                clave = password,
+                                telefono = phone,
+                                rut = rut,
+                                tipoNegocio = tipoNegocio
+                            )
                         },
                         onBackToLogin = { modoActual = ModoAuth.LOGIN }
                     )
@@ -295,43 +313,15 @@ fun LoginRegistroScreen(
         }
     }
 
-    // Diálogo informativo para recuperar contraseña
+    // Recuperación de contraseña: correo -> código + nueva clave -> volver al login
     if (mostrarDialogoRecuperar) {
-        val emailDestino = emailRecuperarDialogo.ifBlank { "tu correo registrado" }
-        AlertDialog(
-            onDismissRequest = { mostrarDialogoRecuperar = false },
-            title = {
-                Text(
-                    text = "Recuperar Contraseña",
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                )
-            },
-            text = {
-                Text(
-                    text = "Enviaremos un enlace para restablecer tu contraseña al correo electrónico:\n\n$emailDestino",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        mostrarDialogoRecuperar = false
-                        Toast.makeText(
-                            context,
-                            "Enlace enviado a $emailDestino",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MartiniGreen)
-                ) {
-                    Text("Enviar correo", color = Color.White)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { mostrarDialogoRecuperar = false }) {
-                    Text("Cancelar")
-                }
+        RecuperarClaveDialogo(
+            viewModel = recuperarClaveViewModel,
+            onCerrar = { mostrarDialogoRecuperar = false },
+            onClaveRestablecida = {
+                mostrarDialogoRecuperar = false
+                modoActual = ModoAuth.LOGIN
+                Toast.makeText(context, "Inicia sesión con tu nueva contraseña", Toast.LENGTH_LONG).show()
             }
         )
     }
@@ -344,6 +334,7 @@ fun LoginRegistroScreen(
  */
 @Composable
 private fun FormularioLogin(
+    procesando: Boolean,
     onForgotPasswordClick: (String) -> Unit,
     onLoginSubmit: (email: String, pass: String) -> Unit,
     onIrARegistro: () -> Unit,
@@ -357,32 +348,13 @@ private fun FormularioLogin(
 
     var emailError by rememberSaveable { mutableStateOf<String?>(null) }
     var passwordError by rememberSaveable { mutableStateOf<String?>(null) }
-    var procesandoLogin by remember { mutableStateOf(false) }
+    val procesandoLogin = procesando
 
     fun validar(): Boolean {
-        var valido = true
-        val emailLimpio = email.trim()
-        if (emailLimpio.isBlank()) {
-            emailError = "Ingresa tu correo electrónico"
-            valido = false
-        } else if (!emailLimpio.contains("@") || !Patterns.EMAIL_ADDRESS.matcher(emailLimpio).matches()) {
-            emailError = "Ingresa un correo válido (ej. usuario@dominio.cl)"
-            valido = false
-        } else {
-            emailError = null
-        }
-
-        if (password.isBlank()) {
-            passwordError = "Ingresa tu contraseña"
-            valido = false
-        } else if (password.length < 6) {
-            passwordError = "La contraseña debe tener al menos 6 caracteres"
-            valido = false
-        } else {
-            passwordError = null
-        }
-
-        return valido
+        val errores = ValidadorAuth.validarLogin(email, password)
+        emailError = errores[ValidadorAuth.CORREO]
+        passwordError = errores[ValidadorAuth.CLAVE]
+        return errores.isEmpty()
     }
 
     Column(
@@ -469,7 +441,6 @@ private fun FormularioLogin(
         Button(
             onClick = {
                 if (validar() && !procesandoLogin) {
-                    procesandoLogin = true
                     onLoginSubmit(email.trim(), password)
                 }
             },
@@ -509,7 +480,7 @@ private fun FormularioLogin(
 
         if (procesandoLogin) {
             Text(
-                text = "Abriendo la aplicación...",
+                text = "Validando tus datos con el servidor...",
                 style = MaterialTheme.typography.bodySmall,
                 color = MartiniGreenDark,
                 modifier = Modifier.padding(top = 8.dp)
@@ -560,9 +531,16 @@ private fun FormularioLogin(
  * FORMULARIO DE REGISTRO CON FORMATO MÓVIL ESTÁNDAR
  * =========================================================================
  */
+private val TIPOS_NEGOCIO = listOf("Pastelería", "Panadería", "Chocolatería", "Heladería", "Restaurante", "Emprendedor")
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FormularioRegistro(
-    onSignUpSubmit: (nombre: String, email: String, pass: String, phone: String, direccion: String, rut: String) -> Unit,
+    procesando: Boolean,
+    onSignUpSubmit: (
+        nombre: String, email: String, pass: String, phone: String,
+        direccion: String, rut: String, tipoNegocio: String
+    ) -> Unit,
     onBackToLogin: () -> Unit
 ) {
     val colorIcono = MartiniGreen.copy(alpha = 0.7f)
@@ -580,74 +558,27 @@ private fun FormularioRegistro(
     var nombreError by rememberSaveable { mutableStateOf<String?>(null) }
     var emailError by rememberSaveable { mutableStateOf<String?>(null) }
     var passwordError by rememberSaveable { mutableStateOf<String?>(null) }
-    var procesandoRegistro by remember { mutableStateOf(false) }
+    val procesandoRegistro = procesando
+    // Segmentación pedida por el caso: tipo de negocio del cliente/prospecto
+    var tipoNegocio by rememberSaveable { mutableStateOf(TIPOS_NEGOCIO.first()) }
     var confirmPasswordError by rememberSaveable { mutableStateOf<String?>(null) }
     var phoneError by rememberSaveable { mutableStateOf<String?>(null) }
     var direccionError by remember { mutableStateOf<String?>(null) }
     var rutError by remember { mutableStateOf<String?>(null) }
 
     fun validar(): Boolean {
-        var valido = true
-
-        val nomLimpio = nombre.trim()
-        if (nomLimpio.isBlank()) {
-            nombreError = "Ingresa tu nombre completo"
-            valido = false
-        } else if (nomLimpio.count { it.isLetter() } < 2) {
-            nombreError = "Ingresa un nombre válido"
-            valido = false
-        } else {
-            nombreError = null
-        }
-
-        val emailLimpio = email.trim()
-        if (emailLimpio.isBlank()) {
-            emailError = "Ingresa tu correo electrónico"
-            valido = false
-        } else if (!emailLimpio.contains("@") || !Patterns.EMAIL_ADDRESS.matcher(emailLimpio).matches()) {
-            emailError = "Ingresa un correo válido (ej. usuario@dominio.cl)"
-            valido = false
-        } else {
-            emailError = null
-        }
-
-        if (password.isBlank()) {
-            passwordError = "Crea una contraseña"
-            valido = false
-        } else if (password.length < 6) {
-            passwordError = "La contraseña debe tener al menos 6 caracteres"
-            valido = false
-        } else {
-            passwordError = null
-        }
-
-        if (confirmPassword.isBlank()) {
-            confirmPasswordError = "Confirma tu contraseña"
-            valido = false
-        } else if (confirmPassword != password) {
-            confirmPasswordError = "Las contraseñas no coinciden"
-            valido = false
-        } else {
-            confirmPasswordError = null
-        }
-
-        phoneError = when {
-            phone.isBlank() -> "Ingresa tu teléfono de contacto"
-            normalizarTelefonoChileno(phone) == null -> "Ingresa un teléfono chileno de 9 dígitos"
-            else -> null
-        }
-        direccionError = when {
-            direccion.isBlank() -> "Ingresa tu dirección"
-            direccion.none { it.isLetter() } -> "Escribe el nombre de la calle o localidad"
-            else -> null
-        }
-        rutError = when {
-            rut.isBlank() -> "Ingresa tu RUT"
-            normalizarRut(rut) == null -> "Revisa el RUT y su dígito verificador"
-            else -> null
-        }
-
-        return valido && phoneError == null && direccionError == null && rutError == null
+        val errores = ValidadorAuth.validarRegistro(
+            nombre = nombre, correo = email, clave = password, confirmacion = confirmPassword,
+            telefono = phone, direccion = direccion, rut = rut
+        )
+        nombreError = errores[ValidadorAuth.NOMBRE]
+        emailError = errores[ValidadorAuth.CORREO]
+        passwordError = errores[ValidadorAuth.CLAVE]
+        confirmPasswordError = errores[ValidadorAuth.CONFIRMACION]
+        phoneError = errores[ValidadorAuth.TELEFONO]
+        direccionError = errores[ValidadorAuth.DIRECCION]
+        rutError = errores[ValidadorAuth.RUT]
+        return errores.isEmpty()
     }
 
     Column(
@@ -754,6 +685,28 @@ private fun FormularioRegistro(
 
         Spacer(modifier = Modifier.height(12.dp))
 
+        // Tipo de negocio (para segmentar a los clientes en ms-usuarios)
+        Text(
+            text = "¿Qué tipo de negocio tienes?",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
+        )
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            TIPOS_NEGOCIO.forEach { opcion ->
+                FilterChip(
+                    selected = tipoNegocio == opcion,
+                    onClick = { tipoNegocio = opcion },
+                    label = { Text(opcion) }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
         // 5. Contraseña
         AuthTextField(
             label = "Contraseña",
@@ -828,10 +781,9 @@ private fun FormularioRegistro(
         Button(
             onClick = {
                 if (validar() && !procesandoRegistro) {
-                    procesandoRegistro = true
                     onSignUpSubmit(
-                        nombre.trim(), email.trim(), password, normalizarTelefonoChileno(phone).orEmpty(),
-                        direccion.trim(), normalizarRut(rut).orEmpty()
+                        nombre.trim(), email.trim(), password, ValidacionesChile.normalizarTelefono(phone).orEmpty(),
+                        direccion.trim(), ValidacionesChile.normalizarRut(rut).orEmpty(), tipoNegocio
                     )
                 }
             },
@@ -909,41 +861,8 @@ private fun FormularioRegistro(
  * CAMPO DE TEXTO ESTÁNDAR PARA AUTENTICACIÓN MÓVIL
  * =========================================================================
  */
-private val formatoTelefono = Regex("[+]?[0-9 ()-]+")
-private val numeroChileno = Regex("[2-9][0-9]{8}")
-private val formatoRut = Regex("(?:[0-9]{1,8}|[0-9]{1,3}(?:\\.[0-9]{3}){1,2})-?[0-9K]")
-
-private fun normalizarTelefonoChileno(telefono: String): String? {
-    val entrada = telefono.trim()
-    if (!formatoTelefono.matches(entrada)) return null
-    val digitos = entrada.filter { it in '0'..'9' }
-    val nacional = when {
-        digitos.length == 11 && digitos.startsWith("56") -> digitos.drop(2)
-        !entrada.startsWith("+") -> digitos
-        else -> return null
-    }
-    return if (numeroChileno.matches(nacional)) "+56$nacional" else null
-}
-
-private fun normalizarRut(rut: String): String? {
-    val entrada = rut.trim().uppercase()
-    if (!formatoRut.matches(entrada)) return null
-    val compacto = entrada.filterNot { it == '.' || it == '-' }
-    val cuerpo = compacto.dropLast(1)
-    if (cuerpo.length > 8 || cuerpo.all { it == '0' }) return null
-    val suma = cuerpo.reversed().mapIndexed { indice, digito ->
-        digito.digitToInt() * (2 + indice % 6)
-    }.sum()
-    val verificador = when (val resto = 11 - suma % 11) {
-        11 -> '0'
-        10 -> 'K'
-        else -> resto.digitToChar()
-    }
-    return if (compacto.last() == verificador) "$cuerpo-$verificador" else null
-}
-
 @Composable
-private fun AuthTextField(
+internal fun AuthTextField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,

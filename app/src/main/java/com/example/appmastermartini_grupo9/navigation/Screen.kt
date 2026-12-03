@@ -14,7 +14,12 @@ sealed class Screen(val route: String) {
     data object Recetas : Screen("recetas_page")
     data object Profile : Screen("profile_page")          // Productos ("Productos")
     data object CrearReceta : Screen("crear_receta_page")
-    data object Animaciones : Screen("animaciones_page")  // Cursos ("Aprende")
+    data object Cursos : Screen("cursos_page")            // Cursos ("Aprende")
+
+    // EP4: microservicios propios y API externa
+    data object RecetarioNube : Screen("recetario_nube_page")   // CRUD en ms-recetas
+    data object RecetaForm : Screen("receta_form_page")         // Crear / editar (POST / PUT)
+    data object PostresMundo : Screen("postres_mundo_page")     // API externa TheMealDB
 
     // Rutas del foro heredado, fuera del grafo de navegación.
     data object Comunidad : Screen("comunidad_page")
@@ -42,7 +47,6 @@ sealed class Screen(val route: String) {
     data object FontOnboarding : Screen("font_onboarding_page")
     data object Login : Screen("login_page")
     data object Registro : Screen("registro")
-    data object Resumen : Screen("resumen")
     data object Settings : Screen("settings_page")
 
     data class Detail(val itemId: String) : Screen("detail_page/$itemId") {
