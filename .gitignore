@@ -16,3 +16,6 @@ local.properties
 
 # Kotlin / herramientas
 .kotlin/
+
+# Keystore de firma (se entrega aparte, no se publica)
+*.jks
