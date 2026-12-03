@@ -83,7 +83,22 @@ data class LeccionCurso(
     val completada: Boolean = false,
     val contenido: String = "",
     @param:androidx.annotation.RawRes val videoRes: Int = 0,
-    val videoUri: Uri? = null
+    val videoUri: Uri? = null,
+    val modulo: Int = 1                 // número del módulo del curso al que pertenece
+)
+
+/** Módulo de un curso: agrupa lecciones por tema. */
+data class ModuloCurso(
+    val numero: Int,
+    val titulo: String
+)
+
+/** Pregunta del quiz final. La respuesta correcta nunca llega a la app: corrige el servidor. */
+data class PreguntaQuiz(
+    val id: Long,
+    val numero: Int,
+    val enunciado: String,
+    val opciones: List<String>
 )
 
 enum class EspecialidadCurso(val etiqueta: String) {
@@ -122,7 +137,35 @@ data class CursoGastronomico(
     val colorBadgeHex: Long = 0xFF5C3828L,
     val colorFondoCardHex: Long = 0xFFFFF7F2L,
     val descuentoBadge: String? = null,
-    val lecciones: List<LeccionCurso> = emptyList()
+    val lecciones: List<LeccionCurso> = emptyList(),
+    val modulos: List<ModuloCurso> = emptyList(),
+    val preguntas: List<PreguntaQuiz> = emptyList()
+)
+
+/**
+ * Inscripción del usuario en un curso, guardada en ms-cursos.
+ * [terminada] es true cuando completó todas las lecciones Y aprobó el quiz final.
+ */
+data class InscripcionCurso(
+    val id: Long,
+    val cursoId: Int,
+    val leccionesCompletadas: Set<Int> = emptySet(),
+    val terminada: Boolean = false,
+    val fechaTermino: String? = null,
+    val quizDisponible: Boolean = false,
+    val quizAprobado: Boolean = false,
+    val quizPorcentaje: Int? = null
+)
+
+/** Resultado de rendir el quiz; [detalle] indica qué preguntas (en orden) se respondieron bien. */
+data class ResultadoQuiz(
+    val correctas: Int,
+    val total: Int,
+    val porcentaje: Int,
+    val aprobado: Boolean,
+    val detalle: List<Boolean>,
+    val inscripcion: InscripcionCurso,
+    val certificado: Certificado? = null    // solo si este envío dejó (o ya tenía) el curso terminado
 )
 
 /**
@@ -152,5 +195,7 @@ data class BorradorReceta(
     @param:DrawableRes val imagenRes: Int = 0,
     val imagenUri: Uri? = null,
     val videoRes: Int = 0,
-    val videoUri: Uri? = null
+    val videoUri: Uri? = null,
+    /** Solo CHEF y ADMIN: publicar con el sello de receta oficial Master Martini (M08). */
+    val publicarComoOficial: Boolean = false
 )
