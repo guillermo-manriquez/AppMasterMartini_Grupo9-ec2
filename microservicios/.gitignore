@@ -1,0 +1,14 @@
+# Compilados de Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Base de datos H2 en archivo (perfil h2)
+data/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/

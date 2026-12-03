@@ -1,0 +1,1714 @@
+{
+    "info": {
+        "name": "Master Martini - Microservicios",
+        "description": "ms-usuarios (8081), ms-recetas (8082) y ms-cursos (8083). Proyecto DSY1105 - Duoc UC.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUsuarios",
+            "value": "http://localhost:8081"
+        },
+        {
+            "key": "baseRecetas",
+            "value": "http://localhost:8082"
+        },
+        {
+            "key": "baseCursos",
+            "value": "http://localhost:8083"
+        },
+        {
+            "key": "adminId",
+            "value": ""
+        },
+        {
+            "key": "chefId",
+            "value": ""
+        },
+        {
+            "key": "codigoCertificado",
+            "value": ""
+        },
+        {
+            "key": "codigoRecuperacion",
+            "value": ""
+        }
+    ],
+    "item": [
+        {
+            "name": "ms-usuarios",
+            "item": [
+                {
+                    "name": "Listar usuarios",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Obtener usuario por id",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/1",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "1"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Obtener usuario inexistente (404)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/99",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "99"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Segmento por tipo de negocio",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/segmento?tipoNegocio=Pastelería",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "segmento"
+                            ],
+                            "query": [
+                                {
+                                    "key": "tipoNegocio",
+                                    "value": "Pastelería"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Crear usuario (201)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombre\": \"Sofía Muñoz\",\n  \"handle\": \"\",\n  \"correo\": \"sofia.munoz@heladeriaartica.cl\",\n  \"clave\": \"Helado2026\",\n  \"telefono\": \"+56977778888\",\n  \"rut\": \"18.765.432-1\",\n  \"tipoNegocio\": \"Heladería\",\n  \"tamanoNegocio\": \"Micro\",\n  \"intereses\": \"Gelato,Decoración\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Si handle viene vacío se genera desde el nombre (@sofiamunoz)."
+                    }
+                },
+                {
+                    "name": "Crear usuario con correo repetido (409)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombre\": \"Otra Persona\",\n  \"correo\": \"demo@mastermartini.cl\",\n  \"clave\": \"Clave123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Crear usuario inválido (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombre\": \"\",\n  \"correo\": \"no-es-correo\",\n  \"clave\": \"123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Actualizar usuario (clave vacía y opcionales null = se mantienen)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/4",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "4"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"nombre\": \"Sofía Muñoz Rojas\",\n  \"handle\": \"\",\n  \"correo\": \"sofia.munoz@heladeriaartica.cl\",\n  \"clave\": \"\",\n  \"telefono\": \"+56977778888\",\n  \"rut\": \"18.765.432-1\",\n  \"tipoNegocio\": \"Heladería\",\n  \"tamanoNegocio\": \"Pequeña\",\n  \"intereses\": \"Gelato,Decoración\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Cambiar el id por el del usuario creado con 'Crear usuario'."
+                    }
+                },
+                {
+                    "name": "Eliminar usuario (204)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/4",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "4"
+                            ]
+                        },
+                        "description": "Cambiar el id por el del usuario creado con 'Crear usuario'."
+                    }
+                },
+                {
+                    "name": "Login demo (200)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/login",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"correo\": \"demo@mastermartini.cl\",\n  \"clave\": \"Martini123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Login clave incorrecta (401)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/login",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"correo\": \"demo@mastermartini.cl\",\n  \"clave\": \"incorrecta\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Recuperar clave (202, código en la consola)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/recuperar",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "recuperar"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"correo\": \"demo@mastermartini.cl\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Genera un código de 6 dígitos válido por 15 minutos. No hay servidor de correo: el código se imprime en la consola de ms-usuarios ([RECUPERACION] Código para ...). Copiarlo en la variable codigoRecuperacion."
+                    }
+                },
+                {
+                    "name": "Recuperar clave con correo inexistente (202 igual)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/recuperar",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "recuperar"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"correo\": \"nadie@correo.cl\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Responde 202 con el mismo mensaje para no revelar qué correos están registrados; no se genera código."
+                    }
+                },
+                {
+                    "name": "Restablecer con código incorrecto (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/restablecer",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "restablecer"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"correo\": \"demo@mastermartini.cl\",\n  \"codigo\": \"000000\",\n  \"nuevaClave\": \"Martini123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Suma un intento fallido al código vigente (tras 5, el código deja de servir)."
+                    }
+                },
+                {
+                    "name": "Restablecer con formato inválido (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/restablecer",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "restablecer"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"correo\": \"demo@mastermartini.cl\",\n  \"codigo\": \"12\",\n  \"nuevaClave\": \"123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Restablecer clave (200)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/restablecer",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "restablecer"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"correo\": \"demo@mastermartini.cl\",\n  \"codigo\": \"{{codigoRecuperacion}}\",\n  \"nuevaClave\": \"Martini123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Usa el código de la variable codigoRecuperacion. La nueva clave es la misma de siempre (Martini123) para que la cuenta demo siga funcionando; cámbiala para probar con otra. Repetirla con el mismo código responde 400 (ya usado)."
+                    }
+                },
+                {
+                    "name": "Login admin (200, guarda adminId)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"200 con rol\", () => pm.response.to.have.status(200));",
+                                    "pm.collectionVariables.set(\"adminId\", pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/login",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"correo\": \"admin@mastermartini.cl\",\n  \"clave\": \"Admin2026\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Devuelve \"rol\": \"ADMIN\" y guarda su id en la variable adminId (lo usan las peticiones de cambio de rol)."
+                    }
+                },
+                {
+                    "name": "Login chef (200, guarda chefId)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"200 con rol\", () => pm.response.to.have.status(200));",
+                                    "pm.collectionVariables.set(\"chefId\", pm.response.json().id);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/login",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"correo\": \"ana.perez@pasteleriadulce.cl\",\n  \"clave\": \"Chefana2026\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Devuelve \"rol\": \"CHEF\" y guarda su id en la variable chefId."
+                    }
+                },
+                {
+                    "name": "Cambiar rol por admin (200)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Usuario-Id",
+                                "value": "{{adminId}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/2/rol",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "2",
+                                "rol"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"rol\": \"CHEF\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Ejecutar antes 'Login admin'. Pedro Soto (id 2) pasa a CHEF; para devolverlo, repetir con \"CLIENTE\"."
+                    }
+                },
+                {
+                    "name": "Cambiar rol sin ser admin (403)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Usuario-Id",
+                                "value": "{{chefId}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/2/rol",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "2",
+                                "rol"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"rol\": \"ADMIN\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Ejecutar antes 'Login chef'. Un CHEF no puede cambiar roles."
+                    }
+                },
+                {
+                    "name": "Cambiar rol de usuario inexistente (404)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Usuario-Id",
+                                "value": "{{adminId}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/999/rol",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "999",
+                                "rol"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"rol\": \"CHEF\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "El solicitante es admin, pero el usuario 999 no existe."
+                    }
+                },
+                {
+                    "name": "Admin cambia su propio rol (409)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Usuario-Id",
+                                "value": "{{adminId}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/{{adminId}}/rol",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "{{adminId}}",
+                                "rol"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"rol\": \"CLIENTE\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Un admin no puede cambiar su propio rol (evita quedarse sin administradores)."
+                    }
+                },
+                {
+                    "name": "Cambiar rol sin cabecera X-Usuario-Id (401)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/2/rol",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "2",
+                                "rol"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"rol\": \"CHEF\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Sin la cabecera X-Usuario-Id no se sabe quién pide el cambio."
+                    }
+                },
+                {
+                    "name": "Cambiar rol inválido (400)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Usuario-Id",
+                                "value": "{{adminId}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUsuarios}}/api/usuarios/2/rol",
+                            "host": [
+                                "{{baseUsuarios}}"
+                            ],
+                            "path": [
+                                "api",
+                                "usuarios",
+                                "2",
+                                "rol"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"rol\": \"INVITADO\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Solo se aceptan CLIENTE, CHEF o ADMIN (INVITADO existe solo en la app)."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "ms-recetas",
+            "item": [
+                {
+                    "name": "Listar recetas",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseRecetas}}/api/recetas",
+                            "host": [
+                                "{{baseRecetas}}"
+                            ],
+                            "path": [
+                                "api",
+                                "recetas"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Listar recetas por categoría",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseRecetas}}/api/recetas?categoria=Gelato",
+                            "host": [
+                                "{{baseRecetas}}"
+                            ],
+                            "path": [
+                                "api",
+                                "recetas"
+                            ],
+                            "query": [
+                                {
+                                    "key": "categoria",
+                                    "value": "Gelato"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Obtener receta por id",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseRecetas}}/api/recetas/1",
+                            "host": [
+                                "{{baseRecetas}}"
+                            ],
+                            "path": [
+                                "api",
+                                "recetas",
+                                "1"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Obtener receta inexistente (404)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseRecetas}}/api/recetas/99",
+                            "host": [
+                                "{{baseRecetas}}"
+                            ],
+                            "path": [
+                                "api",
+                                "recetas",
+                                "99"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Crear receta (201)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseRecetas}}/api/recetas",
+                            "host": [
+                                "{{baseRecetas}}"
+                            ],
+                            "path": [
+                                "api",
+                                "recetas"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"titulo\": \"Macarons de chocolate blanco y maracuyá\",\n  \"descripcion\": \"Macarons con ganache de chocolate blanco y maracuyá.\",\n  \"categoria\": \"Pastelería\",\n  \"porciones\": 24,\n  \"tiempoMinutos\": 150,\n  \"dificultad\": \"Avanzada\",\n  \"ingredientes\": \"150 g de harina de almendra\\n150 g de azúcar flor\\n110 g de claras\\n200 g de chocolate blanco Ariba\",\n  \"pasos\": \"Tamizar la almendra con el azúcar flor.\\nPreparar un merengue italiano.\\nMacaronar y formar las tapas.\\nHornear a 150 °C por 14 minutos.\",\n  \"productoMartini\": \"Ariba\",\n  \"autorNombre\": \"Demo Martini\",\n  \"autorId\": 3\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Crear receta inválida (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseRecetas}}/api/recetas",
+                            "host": [
+                                "{{baseRecetas}}"
+                            ],
+                            "path": [
+                                "api",
+                                "recetas"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"titulo\": \"ab\",\n  \"categoria\": \"\",\n  \"porciones\": 0,\n  \"tiempoMinutos\": 0,\n  \"ingredientes\": \"\",\n  \"pasos\": \"\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Actualizar receta",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseRecetas}}/api/recetas/6",
+                            "host": [
+                                "{{baseRecetas}}"
+                            ],
+                            "path": [
+                                "api",
+                                "recetas",
+                                "6"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"titulo\": \"Macarons de chocolate blanco y maracuyá (v2)\",\n  \"descripcion\": \"Macarons con ganache de chocolate blanco y maracuyá.\",\n  \"categoria\": \"Pastelería\",\n  \"porciones\": 30,\n  \"tiempoMinutos\": 150,\n  \"dificultad\": \"Avanzada\",\n  \"ingredientes\": \"150 g de harina de almendra\\n150 g de azúcar flor\\n110 g de claras\\n200 g de chocolate blanco Ariba\",\n  \"pasos\": \"Tamizar la almendra con el azúcar flor.\\nPreparar un merengue italiano.\\nMacaronar y formar las tapas.\\nHornear a 150 °C por 14 minutos.\",\n  \"productoMartini\": \"Ariba\",\n  \"autorNombre\": \"Demo Martini\",\n  \"autorId\": 3\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Cambiar el id por el de la receta creada."
+                    }
+                },
+                {
+                    "name": "Eliminar receta (204)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseRecetas}}/api/recetas/6",
+                            "host": [
+                                "{{baseRecetas}}"
+                            ],
+                            "path": [
+                                "api",
+                                "recetas",
+                                "6"
+                            ]
+                        },
+                        "description": "Cambiar el id por el de la receta creada."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "ms-cursos",
+            "item": [
+                {
+                    "name": "Listar cursos (con lecciones)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/cursos",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "cursos"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Obtener curso por id",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/cursos/4",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "cursos",
+                                "4"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Obtener curso inexistente (404)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/cursos/999",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "cursos",
+                                "999"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Crear curso (201)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/cursos",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "cursos"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"moduloNumero\": 8,\n  \"titulo\": \"Galletas Decoradas con Glasé Real\",\n  \"especialidades\": [\n    \"GALLETAS\"\n  ],\n  \"nivel\": \"Básico\",\n  \"chef\": \"Chef Sofía Lombardi\",\n  \"duracion\": \"1h 30m\",\n  \"insumoClave\": \"Decor Up\",\n  \"resumen\": \"Masa sablée que no se deforma y glasé real para decorar.\",\n  \"descripcionDetallada\": \"Curso práctico de galletas de mantequilla decoradas.\",\n  \"imagen\": \"curso_bombones_finitos\",\n  \"precio\": 4990,\n  \"precioOriginal\": null,\n  \"rating\": 4.7,\n  \"reviewsCount\": 0,\n  \"siglasBadge\": \"Ga\",\n  \"colorBadge\": \"#5C3828\",\n  \"colorFondoCard\": \"#FBF4F0\",\n  \"descuentoBadge\": \"Nuevo\",\n  \"lecciones\": [\n    {\n      \"numero\": 1,\n      \"titulo\": \"Masa Sablée y Cortado\",\n      \"duracionTexto\": \"15 mins\",\n      \"contenido\": \"Estira la masa a 4 mm entre dos papeles.\"\n    },\n    {\n      \"numero\": 2,\n      \"titulo\": \"Glasé Real: Consistencias\",\n      \"duracionTexto\": \"20 mins\"\n    }\n  ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Crear curso inválido (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/cursos",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "cursos"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"moduloNumero\": 0,\n  \"titulo\": \"ab\",\n  \"especialidades\": [],\n  \"nivel\": \"\",\n  \"chef\": \"\",\n  \"resumen\": \"\",\n  \"precio\": -1,\n  \"rating\": 7,\n  \"colorBadge\": \"rojo\",\n  \"lecciones\": [\n    {\n      \"numero\": 0,\n      \"titulo\": \"\"\n    }\n  ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Actualizar curso (agrega la lección 3)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/cursos/8",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "cursos",
+                                "8"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"moduloNumero\": 8,\n  \"titulo\": \"Galletas Decoradas con Glasé Real (v2)\",\n  \"especialidades\": [\n    \"GALLETAS\"\n  ],\n  \"nivel\": \"Básico\",\n  \"chef\": \"Chef Sofía Lombardi\",\n  \"duracion\": \"1h 30m\",\n  \"insumoClave\": \"Decor Up\",\n  \"resumen\": \"Masa sablée que no se deforma y glasé real para decorar.\",\n  \"descripcionDetallada\": \"Curso práctico de galletas de mantequilla decoradas.\",\n  \"imagen\": \"curso_bombones_finitos\",\n  \"precio\": 4990,\n  \"precioOriginal\": null,\n  \"rating\": 4.7,\n  \"reviewsCount\": 0,\n  \"siglasBadge\": \"Ga\",\n  \"colorBadge\": \"#5C3828\",\n  \"colorFondoCard\": \"#FBF4F0\",\n  \"descuentoBadge\": \"Nuevo\",\n  \"lecciones\": [\n    {\n      \"numero\": 1,\n      \"titulo\": \"Masa Sablée y Cortado\",\n      \"duracionTexto\": \"15 mins\",\n      \"contenido\": \"Estira la masa a 4 mm entre dos papeles.\"\n    },\n    {\n      \"numero\": 2,\n      \"titulo\": \"Glasé Real: Consistencias\",\n      \"duracionTexto\": \"20 mins\"\n    },\n    {\n      \"numero\": 3,\n      \"titulo\": \"Secado y Empaque\",\n      \"duracionTexto\": \"10 mins\"\n    }\n  ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Eliminar curso (204)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/cursos/8",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "cursos",
+                                "8"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Inscribir usuario en curso (201)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/cursos/4/inscripciones",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "cursos",
+                                "4",
+                                "inscripciones"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"usuarioId\": 3\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Inscribir otra vez (409)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/cursos/4/inscripciones",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "cursos",
+                                "4",
+                                "inscripciones"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"usuarioId\": 3\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Inscribir sin usuarioId (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/cursos/4/inscripciones",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "cursos",
+                                "4",
+                                "inscripciones"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Inscribir en curso inexistente (404)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/cursos/999/inscripciones",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "cursos",
+                                "999",
+                                "inscripciones"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"usuarioId\": 3\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Listar inscripciones del usuario",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/inscripciones?usuarioId=3",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "inscripciones"
+                            ],
+                            "query": [
+                                {
+                                    "key": "usuarioId",
+                                    "value": "3"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Rendir quiz con lecciones pendientes (409)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/inscripciones/1/quiz",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "inscripciones",
+                                "1",
+                                "quiz"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"respuestas\": [0, 3, 2, 1, 0]}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Completar lección 401",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/inscripciones/1/lecciones/401",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "inscripciones",
+                                "1",
+                                "lecciones",
+                                "401"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Completar lección 402",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/inscripciones/1/lecciones/402",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "inscripciones",
+                                "1",
+                                "lecciones",
+                                "402"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Completar lección 403",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/inscripciones/1/lecciones/403",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "inscripciones",
+                                "1",
+                                "lecciones",
+                                "403"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Completar la última lección (habilita el quiz)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/inscripciones/1/lecciones/404",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "inscripciones",
+                                "1",
+                                "lecciones",
+                                "404"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Quiz incompleto (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/inscripciones/1/quiz",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "inscripciones",
+                                "1",
+                                "quiz"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"respuestas\": [0, 3]}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Quiz reprobado (2 de 5 = 40%)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/inscripciones/1/quiz",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "inscripciones",
+                                "1",
+                                "quiz"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"respuestas\": [0, 0, 0, 0, 0]}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Quiz aprobado (termina el curso y emite el certificado)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/inscripciones/1/quiz",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "inscripciones",
+                                "1",
+                                "quiz"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"respuestas\": [0, 3, 2, 1, 0], \"usuarioNombre\": \"Valentina Soto\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"200 aprobado con certificado\", () => {",
+                                    "    pm.response.to.have.status(200);",
+                                    "    pm.expect(pm.response.json().certificado.codigo).to.match(/^MM-/);",
+                                    "});",
+                                    "pm.collectionVariables.set(\"codigoCertificado\", pm.response.json().certificado.codigo);"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Listar certificados del usuario",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/certificados?usuarioId=3",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "certificados"
+                            ],
+                            "query": [
+                                {
+                                    "key": "usuarioId",
+                                    "value": "3"
+                                }
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"200 con un certificado\", () => pm.expect(pm.response.json().length).to.be.at.least(1));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Verificar certificado (200)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/certificados/{{codigoCertificado}}",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "certificados",
+                                "{{codigoCertificado}}"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Verificar certificado inexistente (404)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/certificados/MM-0000-0000",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "certificados",
+                                "MM-0000-0000"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"404\", () => pm.response.to.have.status(404));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Listar certificados sin usuarioId (400)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/certificados",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "certificados"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test(\"400\", () => pm.response.to.have.status(400));"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Completar lección de otro curso (404)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/inscripciones/1/lecciones/101",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "inscripciones",
+                                "1",
+                                "lecciones",
+                                "101"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Eliminar curso con inscripciones (409)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseCursos}}/api/cursos/4",
+                            "host": [
+                                "{{baseCursos}}"
+                            ],
+                            "path": [
+                                "api",
+                                "cursos",
+                                "4"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
