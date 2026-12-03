@@ -266,7 +266,7 @@ Guarda el catálogo de cursos (7 cursos en 2–3 módulos cada uno, 38 lecciones
 ## 🔐 APK Firmado
 
 * **APK:** [`apk/MasterMartini-v2.0-release-firmado.apk`](apk/MasterMartini-v2.0-release-firmado.apk)
-* **Llave:** [`keystore/mastermartini-release.jks`](keystore/mastermartini-release.jks) · alias `mastermartini` · RSA 2048 · validez 10.000 días
+* **Llave:** `keystore/mastermartini-release.jks` · alias `mastermartini` · RSA 2048 · validez 10.000 días. **No está en este repositorio** (es público): se entrega aparte con la evaluación. Para compilar el release, copiarla en `keystore/` (el `.gitignore` excluye los `.jks`).
 * **Configuración:** `signingConfigs { release { ... } }` en [`app/build.gradle.kts`](app/build.gradle.kts)
 
 ![Verificación del APK firmado y la llave .jks](docs/capturas/apk-firmado-y-jks.png)
@@ -278,7 +278,7 @@ Guarda el catálogo de cursos (7 cursos en 2–3 módulos cada uno, 38 lecciones
      -alias mastermartini -keyalg RSA -keysize 2048 -validity 10000
    ```
 2. Declarar `signingConfigs.release` en `app/build.gradle.kts` y asignarla al `buildType release`.
-3. Compilar: `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk` (R8 desactivado: la optimización parcial rompía clases de Kotlin; `keepRules/rules.keep` queda listo por si se activa).
+3. Compilar (con la llave copiada en `keystore/`): `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk` (R8 desactivado: la optimización parcial rompía clases de Kotlin; `keepRules/rules.keep` queda listo por si se activa).
 4. Verificar la firma:
    ```
    apksigner verify --print-certs apk/MasterMartini-v2.0-release-firmado.apk
@@ -287,7 +287,7 @@ Guarda el catálogo de cursos (7 cursos en 2–3 módulos cada uno, 38 lecciones
    Signer #1 certificate DN: CN=Grupo 9 Master Martini, OU=DSY1105, O=Duoc UC, L=Santiago, ST=RM, C=CL
    ```
 
-> ⚠️ Las claves de la llave están en el repositorio solo por tratarse de un proyecto académico (la pauta exige entregar el `.jks`). En un proyecto real irían en variables de entorno o `local.properties`.
+> ⚠️ El archivo `.jks` no se publica en GitHub; se entrega aparte. Las claves de la llave siguen escritas en `app/build.gradle.kts` por tratarse de un proyecto académico; en un proyecto real irían en variables de entorno o `local.properties`.
 
 ---
 
