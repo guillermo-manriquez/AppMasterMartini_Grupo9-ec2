@@ -7,10 +7,10 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object ApiConfig {
-    const val HOST = "10.0.2.2"
-    const val URL_MS_USUARIOS = "http://$HOST:8081/"
-    const val URL_MS_RECETAS = "http://$HOST:8082/"
-    const val URL_MS_CURSOS = "http://$HOST:8083/"
+    // Microservicios desplegados en EC2 (Elastic IPs)
+    const val URL_MS_USUARIOS = "http://184.198.214.100:8081/"
+    const val URL_MS_RECETAS = "http://98.94.145.83:8082/"
+    const val URL_MS_CURSOS = "http://3.220.166.31:8083/"
     const val URL_API_EXTERNA = "https://www.themealdb.com/api/json/v1/1/"
 }
 
